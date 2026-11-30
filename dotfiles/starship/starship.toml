@@ -5,7 +5,8 @@
 #   ❯
 #
 # Line 1 is which shell this is, where you are (directory, git branch and
-# state), then on the right how long the last command took.
+# state), then on the right the last command's exit code when it failed and
+# how long it took.
 # Line 2 is the prompt character, green or red for the last command's result.
 # The OS logo and hostname lead the pill on every machine.
 "$schema" = 'https://starship.rs/config-schema.json'
@@ -25,6 +26,7 @@ $git_branch\
 $git_status\
 [](fg:bg_accent)\
 $fill\
+$status\
 $cmd_duration\
 $line_break\
 $character"""
@@ -72,6 +74,13 @@ deleted = "✘"
 
 [fill]
 symbol = " "
+
+# Exit code of the last command, only when it failed (e.g. "✘ 1").
+[status]
+disabled = false
+symbol = "✘ "
+style = "bold red"
+format = "[$symbol$status]($style) "
 
 [cmd_duration]
 min_time = 2_000
