@@ -1,6 +1,13 @@
 [providers.gopass]
 type = "gopass"
 
+[profiles.bws.providers.gopass]
+type = "gopass"
+
+[profiles.bws.secrets]
+BWS_ACCESS_TOKEN = { provider = "gopass", value = "personal/bws/access-token", env = "exec", description = "Access token" }
+BWS_PROJECT_ID = { provider = "gopass", value = "personal/bws/project-id", env = "exec", description = "Project Id" }
+
 [profiles.work.providers.gopass]
 type = "gopass"
 
