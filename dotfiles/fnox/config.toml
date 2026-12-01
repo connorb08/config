@@ -12,5 +12,6 @@ BWS_PROJECT_ID = { provider = "gopass", value = "personal/bws/project-id", env =
 type = "gopass"
 
 [profiles.work.secrets]
-DATABASE_URL = { provider = "gopass", value = "work/artifactory/password", env = "exec", description = "Artifactory password" }
+ARTIFACTORY_PASSWORD = { provider = "gopass", value = "work/artifactory/password", env = true, description = "Artifactory password" }
+ARTIFACTORY_USERNAME = { provider = "gopass", value = "work/artifactory/username", env = true, description = "Artifactory password" }
 
