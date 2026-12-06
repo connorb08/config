@@ -50,6 +50,27 @@ local mac_keys = {
     -- tmux prefix (Cmd + b). Terminals never pass Cmd through, so send the
     -- Ctrl-b prefix tmux already uses; Ctrl-b itself keeps working.
     { key = 'b',          mods = 'CMD',         action = act.SendKey { key = 'b', mods = 'CTRL' } },
+
+    -- sesh session picker (Cmd + k): inside tmux trigger prefix+T so it opens
+    -- in a tmux popup; at a local shell prompt outside tmux launch it directly.
+    {
+        key = 'k',
+        mods = 'CMD',
+        action = wezterm.action_callback(function(window, pane)
+            local proc = (pane:get_foreground_process_name() or ''):match('([^/\\]+)$') or ''
+            if proc == 'tmux' then
+                window:perform_action(
+                    act.Multiple {
+                        act.SendKey { key = 'b', mods = 'CTRL' },
+                        act.SendKey { key = 'T' },
+                    },
+                    pane
+                )
+            elseif proc == 'zsh' or proc == 'fish' or proc == 'nu' or proc == 'bash' then
+                pane:send_text('sesh picker -i -d -s\r')
+            end
+        end),
+    },
 }
 -- for i = 1, 9 do
 --     table.insert(mac_keys, { key = tostring(i), mods = 'SUPER', action = off })

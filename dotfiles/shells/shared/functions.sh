@@ -9,3 +9,14 @@ if command -v yazi >/dev/null 2>&1; then
     unset y_tmp y_cwd
   }
 fi
+
+# Pick or connect to a tmux session with sesh.
+if command -v sesh >/dev/null 2>&1; then
+  s() {
+    if [ $# -eq 0 ]; then
+      sesh picker -i -d -s
+    else
+      sesh connect "$@"
+    fi
+  }
+fi

@@ -29,6 +29,11 @@ source = "../../../dotfiles/tmux/tmux.conf"
 mode = "symlink"
 variants = [{ os = "unix" }]
 
+[dotfiles."~/.config/sesh/sesh.toml"]
+source = "../../../dotfiles/sesh/sesh.toml"
+mode = "symlink"
+variants = [{ os = "unix" }]
+
 # TPM, tmux's plugin manager; tmux.conf lists the plugins. Not in this repo, so
 # the plugins it downloads stay out of it too.
 [bootstrap.repos]

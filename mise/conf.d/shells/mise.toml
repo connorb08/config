@@ -117,7 +117,7 @@ description = "Generate fish/zsh/bash completions for tools carapace does not co
 shell = "nu -c"
 run = '''
 # tool -> the subcommand that prints its completion script, before the shell name
-let generators = {gopass: [completion], fnox: [completion], yq: [completion], bws: [completions]}
+let generators = {gopass: [completion], fnox: [completion], yq: [completion], bws: [completions], sesh: [completion]}
 let targets = {
     fish: {dir: ($nu.home-dir | path join ".config" "fish" "completions"), file: {|t| $"($t).fish" }}
     zsh: {dir: ($nu.home-dir | path join ".local" "share" "zsh" "completions"), file: {|t| $"_($t)" }}

@@ -1,0 +1,35 @@
+#:schema https://github.com/joshmedeski/sesh/raw/main/sesh.schema.json
+
+# Cache slower sources (zoxide) with stale-while-revalidate; live tmux sessions
+# are always read directly.
+cache = true
+# Include two path components in directory-derived session names (e.g. repos/foo).
+dir_length = 2
+
+[tui]
+prompt = "⚡ "
+placeholder = "Filter sessions..."
+show_icons = true
+show_windows = true
+group_separator = true
+preview = true
+preview_min_width = 90
+
+[default_session]
+preview_command = "eza --all --git --icons --color=always {}"
+
+[[session]]
+name = "config-sync"
+path = "~/config-sync"
+
+[[session]]
+name = "obsidian"
+path = "~/obsidian"
+
+[[session]]
+name = "repos"
+path = "~/repos"
+
+[[wildcard]]
+pattern = "~/repos/*"
+preview_command = "eza --all --git --icons --color=always {}"

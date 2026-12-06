@@ -23,15 +23,33 @@ return {
     opts = {},
   },
 
-  -- File manager: yazi in a floating window
+  -- File manager: yazi in a floating window (replaces netrw for directories)
   {
     "mikavilpas/yazi.nvim",
-    dependencies = { "nvim-lua/plenary.nvim" },
-    keys = {
-      { "<leader>e", "<cmd>Yazi<cr>", desc = "File manager at this file" },
-      { "<leader>E", "<cmd>Yazi cwd<cr>", desc = "File manager at working directory" },
+    event = "VeryLazy",
+    dependencies = {
+      { "nvim-lua/plenary.nvim", lazy = true },
     },
-    opts = {},
+    keys = {
+      { "<leader>e", mode = { "n", "v" }, "<cmd>Yazi<cr>", desc = "File manager at this file" },
+      { "<leader>E", "<cmd>Yazi cwd<cr>", desc = "File manager at working directory" },
+      { "<c-up>", "<cmd>Yazi toggle<cr>", desc = "Resume last yazi session" },
+    },
+    opts = {
+      open_for_directories = true,
+      clipboard_register = "+",
+      keymaps = {
+        show_help = "<f1>",
+      },
+      integrations = {
+        grep_in_directory = "fzf-lua",
+        grep_in_selected_files = "fzf-lua",
+      },
+    },
+    init = function()
+      -- Mark netrw as loaded so it doesn't race with open_for_directories.
+      vim.g.loaded_netrwPlugin = 1
+    end,
   },
 
   -- Git change markers in the sign column, hunk actions

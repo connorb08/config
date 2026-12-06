@@ -19,4 +19,14 @@ $env.config.keybindings ++= [
             cmd: "commandline edit --insert (fd --type f --hidden --follow --exclude .git | fzf --multi --preview 'bat --color=always --style=numbers --line-range=:200 {}' | lines | str join ' ')"
         }
     }
+    {
+        name: sesh_picker
+        modifier: alt
+        keycode: char_s
+        mode: [emacs, vi_insert, vi_normal]
+        event: {
+            send: executehostcommand
+            cmd: "sesh picker -i -d -s"
+        }
+    }
 ]

@@ -8,3 +8,12 @@ def --env y [...args] {
     }
     rm -f $tmp
 }
+
+# Pick or connect to a tmux session with sesh.
+def s [...args] {
+    if ($args | is-empty) {
+        ^sesh picker -i -d -s
+    } else {
+        ^sesh connect ...$args
+    }
+}
