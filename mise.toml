@@ -58,6 +58,25 @@ run_windows = "mise install"
 description = "Per-tool setup steps"
 depends = ["palette", "setup:*"]
 
+# Interactive or flag-driven initial machine setup wizard. Starts with Step 1
+# (gopass / fnox / age secrets & sync), then packages, tools, dotfiles, apps,
+# and 2-way autosync.
+[tasks.setup]
+description = "Initial machine setup wizard (interactive or flag-driven; starts with gopass/fnox)"
+raw = true
+usage = '''
+flag "-y --non-interactive" help="Run without interactive prompts"
+flag "--all" help="Select all setup steps"
+flag "--only <steps>" help="Comma-separated steps: secrets,packages,tools,dotfiles,apps,sync"
+flag "--skip <steps>" help="Comma-separated steps to skip"
+flag "--gopass-store <url>" help="Git URL for the private gopass password store"
+flag "--gopass-mode <mode>" help="gopass action: auto, init, join, sync, or skip" default="auto"
+flag "--dotfiles-live-repo <url>" help="Private Git URL for mise dot origin"
+flag "--profile <profile>" help="Mise config profile (e.g. personal, work)" default="personal"
+flag "-n --dry-run" help="Print the plan without executing commands"
+'''
+run = '''nu --no-config-file "{{ config_root }}/scripts/setup-wizard.nu" "{{ config_root }}" {% if usage.non_interactive %}--non-interactive{% endif %} {% if usage.all %}--all{% endif %} {% if usage.only %}--only "{{ usage.only }}"{% endif %} {% if usage.skip %}--skip "{{ usage.skip }}"{% endif %} {% if usage.gopass_store %}--gopass-store "{{ usage.gopass_store }}"{% endif %} --gopass-mode "{{ usage.gopass_mode }}" {% if usage.dotfiles_live_repo %}--dotfiles-live-repo "{{ usage.dotfiles_live_repo }}"{% endif %} --profile "{{ usage.profile }}" {% if usage.dry_run %}--dry-run{% endif %}'''
+
 # ---------------------------------------------------------------- tools
 
 # Add a tool to tools.toml, pinned (latest unless a version is given), then lock
@@ -148,3 +167,11 @@ if not ($key_path | path exists) {
 }
 ^mise dot track --encrypt "{{ usage.path }}"
 '''
+
+[tasks."setup:hooks"]
+description = "Install pre-commit hooks (gitleaks + repo drift checks)"
+run = "pre-commit install --install-hooks"
+
+[tasks."secrets:scan"]
+description = "Scan the repository history for leaked secrets with gitleaks"
+run = "gitleaks detect --redact --verbose --config .gitleaks.toml"

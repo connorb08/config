@@ -25,17 +25,19 @@ gopass_store = "$GopassStore"
 mise trust (Join-Path $ConfigDir "mise.toml") 2>$null
 mise trust (Join-Path $HOME ".config\mise\config.local.toml") 2>$null
 
-Write-Host "chezmoi: running mise bootstrap..."
-if ($Profile -and $Profile -ne "personal") {
-    mise -C $ConfigDir -E $Profile bootstrap
-} else {
-    mise -C $ConfigDir bootstrap
+# Ensure nushell is installed first so the setup wizard can run on a fresh machine.
+mise -C $ConfigDir install nushell
+
+$ArgsList = @("-C", $ConfigDir, "run", "setup", "--profile", $Profile)
+if ($GopassStore) { $ArgsList += @("--gopass-store", $GopassStore) }
+if ($DotfilesLiveRepo) { $ArgsList += @("--dotfiles-live-repo", $DotfilesLiveRepo) }
+if ($env:SETUP_GOPASS_MODE) { $ArgsList += @("--gopass-mode", $env:SETUP_GOPASS_MODE) }
+if ($env:SETUP_ONLY) { $ArgsList += @("--only", $env:SETUP_ONLY) }
+if ($env:SETUP_SKIP) { $ArgsList += @("--skip", $env:SETUP_SKIP) }
+
+if ($env:SETUP_NON_INTERACTIVE -eq "1" -or [Console]::IsInputRedirected) {
+    $ArgsList += @("--non-interactive", "--all")
 }
 
-Write-Host "chezmoi: enabling 2-way autosync services..."
-mise -C $ConfigDir -E sync bootstrap services apply
-
-if ($DotfilesLiveRepo) {
-    Write-Host "chezmoi: syncing tracked live dotfiles from $DotfilesLiveRepo..."
-    try { mise dot sync --best-effort } catch {}
-}
+Write-Host "chezmoi: launching setup wizard..."
+& mise @ArgsList

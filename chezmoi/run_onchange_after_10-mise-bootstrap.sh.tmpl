@@ -29,17 +29,29 @@ fi
 mise trust "$CONFIG_DIR/mise.toml" >/dev/null 2>&1 || true
 mise trust "$HOME/.config/mise/config.local.toml" >/dev/null 2>&1 || true
 
-echo "chezmoi: running mise bootstrap..."
-if [ -n "$PROFILE" ] && [ "$PROFILE" != "personal" ]; then
-  mise -C "$CONFIG_DIR" -E "$PROFILE" bootstrap
-else
-  mise -C "$CONFIG_DIR" bootstrap
+# Ensure nushell is installed first so the setup wizard can run on a fresh machine.
+mise -C "$CONFIG_DIR" install nushell
+
+set -- -C "$CONFIG_DIR" run setup --profile "$PROFILE"
+if [ -n "$GOPASS_STORE" ]; then
+  set -- "$@" --gopass-store "$GOPASS_STORE"
 fi
-
-echo "chezmoi: enabling 2-way autosync services..."
-mise -C "$CONFIG_DIR" -E sync bootstrap services apply
-
 if [ -n "$DOTFILES_LIVE_REPO" ]; then
-  echo "chezmoi: syncing tracked live dotfiles from $DOTFILES_LIVE_REPO..."
-  mise dot sync --best-effort || true
+  set -- "$@" --dotfiles-live-repo "$DOTFILES_LIVE_REPO"
 fi
+if [ -n "${SETUP_GOPASS_MODE:-}" ]; then
+  set -- "$@" --gopass-mode "$SETUP_GOPASS_MODE"
+fi
+if [ -n "${SETUP_ONLY:-}" ]; then
+  set -- "$@" --only "$SETUP_ONLY"
+fi
+if [ -n "${SETUP_SKIP:-}" ]; then
+  set -- "$@" --skip "$SETUP_SKIP"
+fi
+
+if [ "${SETUP_NON_INTERACTIVE:-0}" = "1" ] || [ ! -t 0 ]; then
+  set -- "$@" --non-interactive --all
+fi
+
+echo "chezmoi: launching setup wizard..."
+mise "$@"

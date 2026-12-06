@@ -1,0 +1,13 @@
+title = "config-sync gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Ignore encrypted age files and tool/theme lockfiles containing checksums"
+paths = [
+    '''\.age$''',
+    '''^mise\.lock$''',
+    '''^palette\.lock$''',
+    '''lazy-lock\.json$''',
+]

@@ -1,0 +1,34 @@
+# Local hooks use tools pinned in tools.toml (gitleaks, nushell), so commits
+# work offline without downloading external hook runtimes.
+# Install with: mise run setup:hooks (or `pre-commit install`)
+
+repos:
+  - repo: local
+    hooks:
+      - id: gitleaks
+        name: gitleaks (secret scan on staged changes)
+        entry: gitleaks protect --staged --redact --verbose --config .gitleaks.toml
+        language: system
+        pass_filenames: false
+        stages: [pre-commit]
+
+      - id: shell-aliases-check
+        name: verify generated shell aliases match aliases.toml
+        entry: nu --no-config-file scripts/shell-aliases.nu dotfiles/shells/shared --check
+        language: system
+        files: ^(dotfiles/shells/shared/aliases\.(toml|sh|fish|nu)|scripts/shell-aliases\.nu)$
+        pass_filenames: false
+
+      - id: palette-check
+        name: verify generated palette files match templates
+        entry: nu --no-config-file tests/palette.nu
+        language: system
+        files: ^(palette\.toml|palette\.lock|templates/|scripts/palette\.nu)
+        pass_filenames: false
+
+      - id: setup-wizard-test
+        name: verify setup wizard tests
+        entry: nu --no-config-file tests/setup-wizard.nu
+        language: system
+        files: ^(scripts/setup-wizard\.nu|tests/setup-wizard\.nu)$
+        pass_filenames: false

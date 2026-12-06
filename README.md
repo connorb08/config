@@ -57,7 +57,40 @@ To avoid conflicts, chezmoi and mise never manage the same file:
    ```
    *(On Windows PowerShell: `winget install twpayne.chezmoi; chezmoi init --apply git@github.com:connorb08/config.git`)*
 
-Chezmoi will install `mise`, write `~/.config/mise/config.local.toml`, clone this repo, run `mise bootstrap`, enable `mise-history` and `dotfiles-sync`, and pull your tracked live dotfiles.
+Chezmoi installs `mise`, writes `~/.config/mise/config.local.toml`, clones this repo, installs `nushell`, and launches the **setup wizard** (`mise run setup`).
+
+## Setup Wizard (Interactive & Non-Interactive)
+
+Steps always execute in canonical order, starting with **Step 1: Secrets (gopass / fnox / age)**:
+
+1. `secrets` — installs `age`/`gopass`/`fnox`, ensures `~/.config/mise/age.txt`, configures `fnox`, and runs `gopass` `init`/`join`/`sync`
+2. `packages` — OS packages (`brew` / `apt` / `winget`)
+3. `tools` — pinned CLI tools from `tools.toml`
+4. `dotfiles` — palettes, shell aliases, repos, and shared dotfiles
+5. `apps` — `bat` cache, Neovim plugins, tmux plugins, Nushell integrations, completions
+6. `sync` — enables `mise-history` + `dotfiles-sync` 2-way autosync services and connects `[history.origin]`
+
+### Interactive mode (default)
+```sh
+mise run setup
+```
+
+### Non-interactive mode (flags)
+```sh
+# Full unattended setup
+mise run setup --non-interactive --all \
+  --gopass-store git@github.com:connorb08/password-store.git \
+  --gopass-mode join \
+  --dotfiles-live-repo git@github.com:connorb08/dotfiles-live.git
+
+# Run only specific steps (or preview with --dry-run)
+mise run setup --non-interactive --only secrets,tools,dotfiles --dry-run
+
+# Run everything except system packages and apps
+mise run setup --non-interactive --skip packages,apps
+```
+
+Headless `chezmoi init --apply` automatically runs the wizard in `--non-interactive` mode when stdin is not a TTY (or when `SETUP_NON_INTERACTIVE=1` is set; optional env overrides: `SETUP_ONLY`, `SETUP_SKIP`, `SETUP_GOPASS_MODE`).
 
 ## Day-to-Day Commands
 
@@ -66,3 +99,4 @@ Chezmoi will install `mise`, write `~/.config/mise/config.local.toml`, clone thi
 - **Resolve a 2-way sync conflict**: `mise dot conflicts` then `mise dot pull --take-remote <path>` or `--keep-local <path>`
 - **Check background services**: `mise -E sync bootstrap services status`
 - **Regenerate themes / aliases**: `mise run palette` / `mise run setup:shell-aliases`
+- **Install pre-commit hooks / scan for secrets**: `mise run setup:hooks` / `mise run secrets:scan`

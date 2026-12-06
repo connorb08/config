@@ -1,7 +1,12 @@
 [package]
-name = "cli"
+name = "cb"
 version = "0.1.0"
 edition = "2024"
+description = "Workstation config, dotfiles, secrets, and mise/chezmoi CLI + TUI"
+
+[[bin]]
+name = "cb"
+path = "src/main.rs"
 
 [dependencies]
 clap = { version = "4.6.10", features = ["derive"] }
