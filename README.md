@@ -100,3 +100,4 @@ Headless `chezmoi init --apply` automatically runs the wizard in `--non-interact
 - **Check background services**: `mise -E sync bootstrap services status`
 - **Regenerate themes / aliases**: `mise run palette` / `mise run setup:shell-aliases`
 - **Install pre-commit hooks / scan for secrets**: `mise run setup:hooks` / `mise run secrets:scan`
+- **Build & install the `cb` / `c` CLI + TUI**: `mise run setup:cli` (then run `cb` or `c` for the TUI, `cb doctor`, `cb config list`, `cb config edit <name>`, `cb sync`)

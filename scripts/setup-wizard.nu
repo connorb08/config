@@ -199,7 +199,7 @@ def step-dotfiles [repo: path, profile: string, dry_run: bool] {
 
 def step-apps [repo: path, profile: string, dry_run: bool] {
     print "\n--- Step 5: App & Shell Setup ---"
-    for task in ["setup:bat", "setup:neovim", "setup:tmux", "setup:nushell", "setup:completions", "setup:hooks"] {
+    for task in ["setup:bat", "setup:neovim", "setup:tmux", "setup:nushell", "setup:completions", "setup:hooks", "setup:cli"] {
         run-cmd $"Run ($task)" (mise-args $repo $profile "run" $task) $dry_run
     }
 }

@@ -172,6 +172,27 @@ if not ($key_path | path exists) {
 description = "Install pre-commit hooks (gitleaks + repo drift checks)"
 run = "pre-commit install --install-hooks"
 
+[tasks."setup:cli"]
+description = "Build the cb CLI/TUI and install `cb` and `c` into ~/.local/bin"
+shell = "nu -c"
+run = '''
+let repo = "{{ config_root }}"
+let manifest = ($repo | path join "cli" "Cargo.toml")
+^cargo build --release --manifest-path $manifest
+let bin_dir = ($nu.home-dir | path join ".local" "bin")
+mkdir $bin_dir
+if $nu.os-info.name == "windows" {
+    let exe = ($repo | path join "cli" "target" "release" "cb.exe")
+    cp --force $exe ($bin_dir | path join "cb.exe")
+    cp --force $exe ($bin_dir | path join "c.exe")
+} else {
+    let exe = ($repo | path join "cli" "target" "release" "cb")
+    ^ln -sf $exe ($bin_dir | path join "cb")
+    ^ln -sf $exe ($bin_dir | path join "c")
+}
+print $"cli: installed cb and c in ($bin_dir)"
+'''
+
 [tasks."secrets:scan"]
 description = "Scan the repository history for leaked secrets with gitleaks"
 run = "gitleaks detect --redact --verbose --config .gitleaks.toml"
