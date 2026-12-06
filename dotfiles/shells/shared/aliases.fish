@@ -25,6 +25,7 @@ abbr -a o nvim
 alias vi 'nvim'
 alias vim 'nvim'
 abbr -a g git
+alias agy 'antigravity'
 alias python 'python3'
 alias pip 'pip3'
 abbr -a ga git add

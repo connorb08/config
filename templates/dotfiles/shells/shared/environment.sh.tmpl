@@ -35,3 +35,10 @@ if command -v bat >/dev/null 2>&1; then
   export MANPAGER="sh -c 'col -bx | bat --language=man --plain'"
   export MANROFFOPT=-c
 fi
+if [ -d "$HOME/.kube" ]; then
+  _kubeconfig=$(command find "$HOME/.kube" -maxdepth 1 \( -name "*.yaml" -o -name "config" \) | tr '\n' ':')
+  if [ -n "$_kubeconfig" ]; then
+    export KUBECONFIG="${_kubeconfig%:}"
+  fi
+  unset _kubeconfig
+fi

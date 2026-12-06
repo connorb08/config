@@ -9,6 +9,7 @@ alias o = ^nvim
 alias vi = ^nvim
 alias vim = ^nvim
 alias g = ^git
+alias agy = ^antigravity
 alias ga = ^git add
 alias gaa = ^git add --all
 alias gapa = ^git add --patch

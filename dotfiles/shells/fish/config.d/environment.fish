@@ -22,3 +22,9 @@ if type -q bat
     set -gx MANPAGER "sh -c 'col -bx | bat --language=man --plain'"
     set -gx MANROFFOPT -c
 end
+if test -d "$HOME/.kube"
+    set -l _kubeconfig (command find "$HOME/.kube" -maxdepth 1 \( -name "*.yaml" -o -name "config" \) | string join :)
+    if test -n "$_kubeconfig"
+        set -gx KUBECONFIG $_kubeconfig
+    end
+end

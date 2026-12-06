@@ -33,3 +33,16 @@ $env.FZF_DEFAULT_OPTS = "--height=40% --layout=reverse --border --color=fg:#abb2
 $env.BAT_THEME = "One Monokai Darker"
 $env.EZA_CONFIG_DIR = ($nu.home-dir | path join ".config" "eza")
 $env.FZF_DEFAULT_COMMAND = "fd --type f --hidden --follow --exclude .git"
+let kube_dir = ($nu.home-dir | path join ".kube")
+if ($kube_dir | path exists) {
+    let kube_configs = (
+        ls --short-names $kube_dir
+        | get name
+        | where {|name| $name == "config" or ($name | str ends-with ".yaml") }
+        | each {|name| $kube_dir | path join $name }
+    )
+    if ($kube_configs | is-not-empty) {
+        let sep = if $nu.os-info.name == "windows" { ";" } else { ":" }
+        $env.KUBECONFIG = ($kube_configs | str join $sep)
+    }
+}
