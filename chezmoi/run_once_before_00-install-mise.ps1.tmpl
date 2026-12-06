@@ -1,0 +1,13 @@
+$ErrorActionPreference = "Stop"
+
+if (-not (Get-Command mise -ErrorAction SilentlyContinue)) {
+    Write-Host "chezmoi: installing mise..."
+    if (Get-Command winget -ErrorAction SilentlyContinue) {
+        winget install --id jdx.mise --exact --accept-source-agreements --accept-package-agreements
+    } elseif (Get-Command scoop -ErrorAction SilentlyContinue) {
+        scoop install mise
+    } else {
+        Write-Error "Neither winget nor scoop was found. Install mise manually from https://mise.jdx.dev"
+        exit 1
+    }
+}

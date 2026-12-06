@@ -5,6 +5,10 @@ experimental = true
 install_layout = "identity"
 dotfiles.root = "./dotfiles"
 registry_floating = true
+history.enabled = true
+history.sync = "sync"
+history.sync_interval = "5m"
+history.fetch_interval = "15m"
 
 [tool_config]
 locked = true
@@ -106,4 +110,41 @@ variants = [{ os = "unix", target = "~/.local/bin/dotfiles-autosync" }]
 
 # Files that applications rewrite themselves (editor settings and the like)
 # can be tracked in place with `mise dot track <path>` and synced through a
-# separate private repository. Declare its opt-in service in mise.sync.toml.
+# separate private repository (`[history.origin]` in ~/.config/mise/config.local.toml,
+# managed by chezmoi). Enable both watchers with `mise -E sync bootstrap services apply`.
+
+[tasks."secrets:age-keygen"]
+description = "Generate ~/.config/mise/age.txt for mise & chezmoi encryption"
+shell = "nu -c"
+run = '''
+let key_path = ($nu.home-dir | path join ".config" "mise" "age.txt")
+if ($key_path | path exists) {
+    print $"age: key already exists at ($key_path)"
+} else {
+    mkdir ($key_path | path dirname)
+    ^age-keygen -o $key_path
+    if $nu.os-info.name != "windows" {
+        ^chmod 600 $key_path
+    }
+    print $"age: created ($key_path)"
+}
+let pub = (open --raw $key_path | lines | where {|l| $l =~ '^# public key:' } | first | str replace '# public key: ' '' | str trim)
+print $"Public recipient: ($pub)"
+print ""
+print "Next steps:"
+print "  1. Store this recipient in chezmoi (`chezmoi init`) so ~/.config/mise/config.local.toml sets [history.encryption]."
+print "  2. Keep a backup of ~/.config/mise/age.txt in your password manager (never commit it unencrypted)."
+'''
+
+[tasks."dotfiles:track-secret"]
+description = "Track a sensitive file in place with mise age encryption"
+usage = 'arg "<path>" help="Path to track with --encrypt"'
+shell = "nu -c"
+run = '''
+let key_path = ($nu.home-dir | path join ".config" "mise" "age.txt")
+if not ($key_path | path exists) {
+    print --stderr $"Missing age identity at ($key_path). Run `mise run secrets:age-keygen` first."
+    exit 1
+}
+^mise dot track --encrypt "{{ usage.path }}"
+'''

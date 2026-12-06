@@ -1,0 +1,45 @@
+#!/usr/bin/env sh
+set -eu
+
+# Re-run when machine-local mise config changes:
+# config.local.toml hash: {{ include "private_dot_config/mise/config.local.toml.tmpl" | sha256sum }}
+
+PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+export PATH
+
+CONFIG_REPO={{ .config_repo | quote }}
+CONFIG_DIR={{ .config_dir | quote }}
+GOPASS_STORE={{ .gopass_store | quote }}
+DOTFILES_LIVE_REPO={{ .dotfiles_live_repo | quote }}
+PROFILE={{ .profile | quote }}
+
+if [ ! -d "$CONFIG_DIR/.git" ]; then
+  echo "chezmoi: cloning mise config repo into $CONFIG_DIR..."
+  git clone "$CONFIG_REPO" "$CONFIG_DIR"
+fi
+
+# Seed machine-local mise.local.toml if absent.
+if [ ! -f "$CONFIG_DIR/mise.local.toml" ] && [ -n "$GOPASS_STORE" ]; then
+  cat >"$CONFIG_DIR/mise.local.toml" <<EOF
+[vars]
+gopass_store = "$GOPASS_STORE"
+EOF
+fi
+
+mise trust "$CONFIG_DIR/mise.toml" >/dev/null 2>&1 || true
+mise trust "$HOME/.config/mise/config.local.toml" >/dev/null 2>&1 || true
+
+echo "chezmoi: running mise bootstrap..."
+if [ -n "$PROFILE" ] && [ "$PROFILE" != "personal" ]; then
+  mise -C "$CONFIG_DIR" -E "$PROFILE" bootstrap
+else
+  mise -C "$CONFIG_DIR" bootstrap
+fi
+
+echo "chezmoi: enabling 2-way autosync services..."
+mise -C "$CONFIG_DIR" -E sync bootstrap services apply
+
+if [ -n "$DOTFILES_LIVE_REPO" ]; then
+  echo "chezmoi: syncing tracked live dotfiles from $DOTFILES_LIVE_REPO..."
+  mise dot sync --best-effort || true
+fi

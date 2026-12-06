@@ -1,0 +1,41 @@
+$ErrorActionPreference = "Stop"
+
+# Re-run when machine-local mise config changes:
+# config.local.toml hash: {{ include "private_dot_config/mise/config.local.toml.tmpl" | sha256sum }}
+
+$ConfigRepo = {{ .config_repo | quote }}
+$ConfigDir = {{ .config_dir | quote }}
+$GopassStore = {{ .gopass_store | quote }}
+$DotfilesLiveRepo = {{ .dotfiles_live_repo | quote }}
+$Profile = {{ .profile | quote }}
+
+if (-not (Test-Path (Join-Path $ConfigDir ".git"))) {
+    Write-Host "chezmoi: cloning mise config repo into $ConfigDir..."
+    git clone $ConfigRepo $ConfigDir
+}
+
+$MiseLocal = Join-Path $ConfigDir "mise.local.toml"
+if ((-not (Test-Path $MiseLocal)) -and $GopassStore) {
+    @"
+[vars]
+gopass_store = "$GopassStore"
+"@ | Set-Content -Path $MiseLocal -Encoding UTF8
+}
+
+mise trust (Join-Path $ConfigDir "mise.toml") 2>$null
+mise trust (Join-Path $HOME ".config\mise\config.local.toml") 2>$null
+
+Write-Host "chezmoi: running mise bootstrap..."
+if ($Profile -and $Profile -ne "personal") {
+    mise -C $ConfigDir -E $Profile bootstrap
+} else {
+    mise -C $ConfigDir bootstrap
+}
+
+Write-Host "chezmoi: enabling 2-way autosync services..."
+mise -C $ConfigDir -E sync bootstrap services apply
+
+if ($DotfilesLiveRepo) {
+    Write-Host "chezmoi: syncing tracked live dotfiles from $DotfilesLiveRepo..."
+    try { mise dot sync --best-effort } catch {}
+}

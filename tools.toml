@@ -3,6 +3,7 @@
 
 age = "1.3.2"
 
+chezmoi = "2.74.2"
 kubectx = "0.11.0"
 sesh = "2.34.0"
 moor = "2.19.7"

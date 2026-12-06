@@ -1,7 +1,17 @@
 # Run these from the checkout, wherever it is cloned (after `mise dot apply`):
 #   Enable: mise -E sync bootstrap services apply
 #   Check:  mise -E sync bootstrap services status
-#   Remove: mise -E sync bootstrap services remove dotfiles-sync
+#   Remove: mise -E sync bootstrap services remove mise-history
+#           mise -E sync bootstrap services remove dotfiles-sync
+
+# Built-in 2-way autosync watcher for live tracked dotfiles (`mise dot track`).
+# Saves checkpoints on edit, encrypts `--encrypt` files with age, pushes to
+# `[history.origin]`, and pulls non-conflicting changes from other machines.
+[bootstrap.services.mise-history]
+builtin = "history-watch"
+
+# Periodic 2-way sync for this config repository itself (tools.toml, templates,
+# palettes, and deployed dotfiles).
 [bootstrap.services.dotfiles-sync]
 scope = "user"
 description = "Commit, pull and push the dotfiles checkout every 10 minutes"
