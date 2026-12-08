@@ -39,6 +39,10 @@ total_in="0"
 total_out="0"
 ctx_size="0"
 conv_title=""
+q5_used=""
+q5_reset=""
+qwk_used=""
+qwk_reset=""
 
 if [ -n "$payload" ] && command -v jq >/dev/null 2>&1; then
   {
@@ -51,7 +55,41 @@ if [ -n "$payload" ] && command -v jq >/dev/null 2>&1; then
     IFS= read -r total_out || true
     IFS= read -r ctx_size || true
     IFS= read -r conv_title || true
+    IFS= read -r q5_used || true
+    IFS= read -r q5_reset || true
+    IFS= read -r qwk_used || true
+    IFS= read -r qwk_reset || true
   } < <(printf '%s' "$payload" | jq -r '
+    def family:
+      ((.model.id // .model.display_name // "") | ascii_downcase) as $m |
+      if ($m | test("gemini")) then "gemini"
+      elif ($m | test("claude")) then "claude"
+      elif ($m | test("gpt|openai")) then "gpt"
+      else "" end;
+    def active_buckets:
+      (.quota // {}) | to_entries
+      | map(select((.value | type) == "object" and (.value.disabled // false | not) and (.value.remaining_fraction != null)))
+      | map(. + { k: (.key | ascii_downcase) });
+    def pick_pool($fam; $entries):
+      if $fam == "" then $entries
+      else
+        ($entries | map(select(.k | contains($fam)))) as $matched |
+        if ($matched | length) > 0 then $matched else $entries end
+      end;
+    def used_str:
+      if . == null then ""
+      else (((1 - (.value.remaining_fraction | tonumber)) * 100) | round | if . < 0 then 0 elif . > 100 then 100 else . end | tostring)
+      end;
+    def reset_str:
+      if . == null then ""
+      elif .value.reset_in_seconds != null then (.value.reset_in_seconds | tonumber | floor | tostring)
+      else ""
+      end;
+    (pick_pool(family; active_buckets)) as $pool |
+    ($pool | map(select(.k | test("weekly|week|7d|seven[_-]?day"))) | first) as $wk_named |
+    ($pool | map(select(.k | test("5h|5[_-]?hour|five[_-]?hour|hourly|session|rolling|short"))) | first) as $h5_named |
+    ($wk_named // ($pool | map(select(.key != ($h5_named.key // "") and ((.value.reset_in_seconds // 0) | tonumber) > 21600)) | first)) as $bwk |
+    ($h5_named // ($pool | map(select(.key != ($bwk.key // "") and ((.value.reset_in_seconds // 0) | tonumber) <= 21600)) | first)) as $b5 |
     (.agent_state // "idle"),
     (.model.display_name // .model.id // "agy"),
     (.model.effort // ""),
@@ -60,7 +98,11 @@ if [ -n "$payload" ] && command -v jq >/dev/null 2>&1; then
     ((.context_window.total_input_tokens // 0) | tonumber | floor | tostring),
     ((.context_window.total_output_tokens // 0) | tonumber | floor | tostring),
     ((.context_window.context_window_size // 0) | tonumber | floor | tostring),
-    ((.conversation_title // "") | gsub("[\r\n\t]+"; " "))
+    ((.conversation_title // "") | gsub("[\r\n\t]+"; " ")),
+    (if $b5 != null then ($b5 | used_str) else ((.rate_limits.five_hour.used_percentage // "") | if . == "" then "" else (tonumber | round | tostring) end) end),
+    ($b5 | reset_str),
+    (if $bwk != null then ($bwk | used_str) else ((.rate_limits.seven_day.used_percentage // "") | if . == "" then "" else (tonumber | round | tostring) end) end),
+    ($bwk | reset_str)
   ' 2>/dev/null || true)
 fi
 
@@ -72,6 +114,47 @@ fmt_tokens() {
     printf '%dk' $((n / 1000))
   else
     printf '%d' "$n"
+  fi
+}
+
+pct_color() {
+  local p="${1:-0}"
+  if [ "$p" -ge 90 ] 2>/dev/null; then
+    printf '%s' "$FG_RED"
+  elif [ "$p" -ge 80 ] 2>/dev/null; then
+    printf '%s' "$FG_ORANGE"
+  elif [ "$p" -ge 60 ] 2>/dev/null; then
+    printf '%s' "$FG_YELLOW"
+  else
+    printf '%s' "$FG_GREEN"
+  fi
+}
+
+fmt_duration() {
+  local s="${1:-0}"
+  if ! [ "$s" -gt 0 ] 2>/dev/null; then
+    return
+  fi
+  if [ "$s" -ge 86400 ]; then
+    local d=$((s / 86400))
+    local h=$(((s % 86400) / 3600))
+    if [ "$h" -gt 0 ]; then
+      printf '%dd%dh' "$d" "$h"
+    else
+      printf '%dd' "$d"
+    fi
+  elif [ "$s" -ge 3600 ]; then
+    local h=$((s / 3600))
+    local m=$(((s % 3600) / 60))
+    if [ "$m" -gt 0 ]; then
+      printf '%dh%dm' "$h" "$m"
+    else
+      printf '%dh' "$h"
+    fi
+  elif [ "$s" -ge 60 ]; then
+    printf '%dm' $((s / 60))
+  else
+    printf '<1m'
   fi
 }
 
@@ -154,15 +237,7 @@ if [ -n "$used_pct" ] || [ "${ctx_size:-0}" -gt 0 ] 2>/dev/null; then
   if [ "$pct" -lt 0 ] 2>/dev/null; then pct=0; fi
   if [ "$pct" -gt 100 ] 2>/dev/null; then pct=100; fi
 
-  if [ "$pct" -ge 90 ]; then
-    bar_color="$FG_RED"
-  elif [ "$pct" -ge 80 ]; then
-    bar_color="$FG_ORANGE"
-  elif [ "$pct" -ge 60 ]; then
-    bar_color="$FG_YELLOW"
-  else
-    bar_color="$FG_GREEN"
-  fi
+  bar_color=$(pct_color "$pct")
 
   bar_width=8
   filled=$(( (pct * bar_width + 50) / 100 ))
@@ -186,7 +261,35 @@ if [ -n "$used_pct" ] || [ "${ctx_size:-0}" -gt 0 ] 2>/dev/null; then
   fi
 fi
 
-# 5. Optional conversation title (truncated)
+# 5. Quota usage (5-hour and weekly)
+quota_segment=""
+quota_parts=()
+if [ -n "$q5_used" ]; then
+  q5_color=$(pct_color "$q5_used")
+  part="${FG_DIM}5h ${q5_color}${q5_used}%${RESET}"
+  q5_dur=$(fmt_duration "$q5_reset")
+  if [ -n "$q5_dur" ]; then
+    part+=" ${FG_MUTED}(${q5_dur})${RESET}"
+  fi
+  quota_parts+=("$part")
+fi
+if [ -n "$qwk_used" ]; then
+  qwk_color=$(pct_color "$qwk_used")
+  part="${FG_DIM}7d ${qwk_color}${qwk_used}%${RESET}"
+  qwk_dur=$(fmt_duration "$qwk_reset")
+  if [ -n "$qwk_dur" ]; then
+    part+=" ${FG_MUTED}(${qwk_dur})${RESET}"
+  fi
+  quota_parts+=("$part")
+fi
+if [ "${#quota_parts[@]}" -gt 0 ]; then
+  quota_segment="  ${quota_parts[0]}"
+  if [ "${#quota_parts[@]}" -gt 1 ]; then
+    quota_segment+=" ${FG_MUTED}·${RESET} ${quota_parts[1]}"
+  fi
+fi
+
+# 6. Optional conversation title (truncated)
 title_segment=""
 if [ -n "$conv_title" ]; then
   max_len=32
@@ -196,4 +299,4 @@ if [ -n "$conv_title" ]; then
   title_segment="  ${FG_MUTED}${conv_title}${RESET}"
 fi
 
-printf '%s%s%s%s\n' "$pill1" "$pill2" "$ctx_segment" "$title_segment"
+printf '%s%s%s%s%s\n' "$pill1" "$pill2" "$ctx_segment" "$quota_segment" "$title_segment"
