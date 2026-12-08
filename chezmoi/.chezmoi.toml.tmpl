@@ -1,5 +1,5 @@
 {{- $configRepo := promptStringOnce . "config_repo" "Mise config repo URL" "git@github.com:connorb08/config.git" -}}
-{{- $configDir := promptStringOnce . "config_dir" "Local checkout path for mise config repo" (joinPath .chezmoi.homeDir "config-sync") -}}
+{{- $configDir := promptStringOnce . "config_dir" "Local checkout path for dotfiles/mise config repo" (joinPath .chezmoi.homeDir ".dotfiles") -}}
 {{- $dotfilesLiveRepo := promptStringOnce . "dotfiles_live_repo" "Private dotfiles-live repo URL for mise dot origin (blank to skip)" "" -}}
 {{- $gopassStore := promptStringOnce . "gopass_store" "Private gopass store repo URL (blank to skip)" "git@github.com:connorb08/password-store.git" -}}
 {{- $ageRecipient := promptStringOnce . "age_recipient" "Age public key (age1...) for chezmoi & mise history encryption (blank to skip)" "" -}}

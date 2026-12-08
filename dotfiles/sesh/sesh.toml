@@ -19,8 +19,8 @@ preview_min_width = 90
 preview_command = "eza --all --git --icons --color=always {}"
 
 [[session]]
-name = "config-sync"
-path = "~/config-sync"
+name = "dotfiles"
+path = "~/.dotfiles"
 
 [[session]]
 name = "obsidian"

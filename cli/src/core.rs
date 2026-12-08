@@ -133,10 +133,12 @@ fn looks_like_repo(path: &Path) -> bool {
 }
 
 pub fn find_repo_root() -> Result<PathBuf, String> {
-    if let Ok(explicit) = env::var("CONFIG_SYNC_DIR") {
-        let p = PathBuf::from(&explicit);
-        if looks_like_repo(&p) {
-            return Ok(p);
+    for var in ["DOTFILES_DIR", "CONFIG_SYNC_DIR"] {
+        if let Ok(explicit) = env::var(var) {
+            let p = PathBuf::from(&explicit);
+            if looks_like_repo(&p) {
+                return Ok(p);
+            }
         }
     }
 
@@ -158,9 +160,16 @@ pub fn find_repo_root() -> Result<PathBuf, String> {
     }
 
     if let Some(home) = home_dir() {
-        let candidate = home.join("config-sync");
-        if looks_like_repo(&candidate) {
-            return Ok(candidate);
+        for rel in [
+            ".dotfiles",
+            ".local/share/dotfiles",
+            "dotfiles",
+            "config-sync",
+        ] {
+            let candidate = home.join(rel);
+            if looks_like_repo(&candidate) {
+                return Ok(candidate);
+            }
         }
     }
 
@@ -169,7 +178,7 @@ pub fn find_repo_root() -> Result<PathBuf, String> {
         return Ok(symlink_root);
     }
 
-    Err("Could not locate config-sync repository (set CONFIG_SYNC_DIR).".into())
+    Err("Could not locate dotfiles repository (expected ~/.dotfiles or set DOTFILES_DIR).".into())
 }
 
 pub fn run_capture(program: &str, args: &[&str], cwd: Option<&Path>) -> (bool, String) {
@@ -324,7 +333,7 @@ pub fn run_doctor(repo: &Path) -> String {
         } else {
             check(
                 "WARN",
-                "~/.config/mise/config.local.toml missing (run `chezmoi init --source ~/config-sync --apply`)".into(),
+                "~/.config/mise/config.local.toml missing (run `chezmoi init --source ~/.dotfiles --apply`)".into(),
             );
         }
     }
