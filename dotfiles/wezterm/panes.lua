@@ -22,16 +22,18 @@ local TABLE = 'pane'
 local TIMEOUT_SECONDS = 1.5
 local COLOR = theme.colors.ansi[4]
 
--- Window id -> a token for the current opening, while the mode is open.
--- wezterm.GLOBAL survives config reloads, unlike plain Lua locals.
-wezterm.GLOBAL.pane_mode = wezterm.GLOBAL.pane_mode or {}
+-- While the mode is open in a window, a number identifying that opening.
+-- Kept in wezterm.GLOBAL, which survives config reloads.
+local function key(window)
+    return 'pane_mode_' .. window:window_id()
+end
 
 local function state(window)
-    return wezterm.GLOBAL.pane_mode[tostring(window:window_id())]
+    return wezterm.GLOBAL[key(window)]
 end
 
 local function set_state(window, value)
-    wezterm.GLOBAL.pane_mode[tostring(window:window_id())] = value
+    wezterm.GLOBAL[key(window)] = value
 end
 
 local function show(window, on)
@@ -53,6 +55,7 @@ local function open_table(window, pane)
     window:perform_action(act.ActivateKeyTable {
         name = TABLE,
         one_shot = true,
+        replace_current = true,
         -- A fallback only; close() below ends the mode on time.
         timeout_milliseconds = math.floor(TIMEOUT_SECONDS * 1000) + 500,
     }, pane)
@@ -65,7 +68,8 @@ local function close(window)
 end
 
 local open = wezterm.action_callback(function(window, pane)
-    local token = tostring(wezterm.time.now())
+    local token = (wezterm.GLOBAL.pane_mode_count or 0) + 1
+    wezterm.GLOBAL.pane_mode_count = token
     set_state(window, token)
     show(window, true)
     open_table(window, pane)
@@ -85,7 +89,7 @@ local function run(action)
 end
 
 local pane_table = {
-    { key = '|',      mods = 'SHIFT', action = run(act.SplitHorizontal { domain = 'CurrentPaneDomain' }) },
+    { key = '=',      mods = 'NONE',  action = run(act.SplitHorizontal { domain = 'CurrentPaneDomain' }) },
     { key = '-',      mods = 'NONE',  action = run(act.SplitVertical { domain = 'CurrentPaneDomain' }) },
     { key = 'x',      mods = 'NONE',  action = run(act.CloseCurrentPane { confirm = true }) },
     { key = 'z',      mods = 'NONE',  action = run(act.TogglePaneZoomState) },
@@ -113,8 +117,15 @@ function M.apply_to_config(config)
     config.key_tables[TABLE] = pane_table
 
     local keys = config.keys or {}
-    -- Matched by physical key so the Shift in Hyper can't turn it into 'A'.
+    -- Hyper chords are matched by physical key so the Shift in Hyper can't
+    -- turn the letter into a capital.
     table.insert(keys, { key = 'phys:A', mods = 'CTRL|SHIFT|SUPER', action = open })
+    -- Hyper-w closes the current pane straight away (no pane mode needed).
+    table.insert(keys, {
+        key = 'phys:W',
+        mods = 'CTRL|SHIFT|SUPER',
+        action = act.CloseCurrentPane { confirm = true },
+    })
     config.keys = keys
 end
 

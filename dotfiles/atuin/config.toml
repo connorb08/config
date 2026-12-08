@@ -1,5 +1,9 @@
 # Atuin client config. Only overrides are listed; `atuin default-config` prints
-# every option with its default.
+# every option with its default. Deployed to ~/.atuin/config.toml, which Atuin
+# reads in place of ~/.config/atuin/config.toml when ~/.atuin exists.
+
+## Enter runs the selected command; Tab puts it on the command line to edit.
+enter_accept = true
 
 ## Don't record commands that start with whitespace (space, tab, ...), like
 ## HISTCONTROL=ignorespace / hist_ignore_space. Atuin skips a single leading
@@ -9,14 +13,5 @@ history_filter = [
   '^\s',
 ]
 
-## Delete the selected entry from history, straight from the search list
-## (Shift+Delete, which is Shift+Fn+Backspace on a Mac keyboard). In the
-## inspector (Ctrl+O), Ctrl+D deletes the inspected entry, as it does by default.
-[keymap.emacs]
-"shift-delete" = "delete"
-
-[keymap.vim-insert]
-"shift-delete" = "delete"
-
-[keymap.vim-normal]
-"shift-delete" = "delete"
+## To delete an entry from history: select it in search, press Ctrl+O to
+## inspect it, then Ctrl+D (Atuin's default binding).
