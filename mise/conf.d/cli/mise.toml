@@ -14,3 +14,20 @@ variants = [
 [tasks."setup:bat"]
 description = "Build the bat/delta cache with One Monokai Darker"
 run = "bat cache --build"
+
+# Antigravity CLI (agy): settings.json is rewritten by agy itself (copy it),
+# while the palette-rendered statusline script is symlinked.
+[dotfiles."antigravity-cli/settings.json"]
+source = "../../../dotfiles/antigravity-cli/settings.json"
+mode = "copy"
+variants = [
+  { os = "unix", target = "~/.gemini/antigravity-cli/settings.json" },
+  { os = "windows", target = "~/AppData/Roaming/antigravity-cli/settings.json" },
+]
+
+[dotfiles."antigravity-cli/statusline.sh"]
+source = "../../../dotfiles/antigravity-cli/statusline.sh"
+mode = "symlink"
+variants = [
+  { os = "unix", target = "~/.gemini/antigravity-cli/statusline.sh" },
+]

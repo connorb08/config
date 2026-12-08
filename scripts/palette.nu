@@ -52,8 +52,8 @@ export def render [template: string colours: record --source: string = "template
 
 def with-header [content: string output: string template: string] {
     let line = (header $output $template)
-    # An XML declaration has to stay first.
-    if ($content | str starts-with "<?xml") {
+    # An XML declaration or script shebang has to stay first.
+    if ($content | str starts-with "<?xml") or ($content | str starts-with "#!") {
         let rest = ($content | lines)
         ([($rest | first) $line] ++ ($rest | skip 1) | str join "\n") + "\n"
     } else {

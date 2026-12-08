@@ -1,0 +1,10 @@
+{
+  "colorScheme": "dark",
+  "statusLine": {
+    "type": "command",
+    "command": "bash ~/.gemini/antigravity-cli/statusline.sh",
+    "enabled": true,
+    "padding": 0,
+    "stack_with_default": false
+  }
+}

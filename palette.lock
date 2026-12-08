@@ -1,4 +1,5 @@
 {
+  "dotfiles/antigravity-cli/statusline.sh": "0c5f9060393be4dc6ac4738b082303a1df1dc22d14d767a9cfaca7e0320e255f",
   "dotfiles/eza/theme.yml": "db00d1d695208261bcb11127cfc0390c32b60f1a3b65696df4b8a6e96f9e4300",
   "dotfiles/k9s/skins/one-monokai-darker.yaml": "fb98ea855d8af56c8d3b2c36c5b14823e93bb0dd95017baa249ec93ad75f8920",
   "dotfiles/neovim/nvim/lua/plugins/ui.lua": "a41a3d20359b2208662d1529ab97eb5f2b9195b9f8e293282f9d5017fffd2e0c",

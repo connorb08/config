@@ -1,0 +1,198 @@
+#!/usr/bin/env bash
+# Antigravity CLI (agy) custom status line — One Monokai Darker palette.
+# Receives session telemetry JSON on stdin and prints a single ANSI-styled line.
+set -uo pipefail
+
+# ANSI truecolor helpers (rendered from palette.toml)
+RESET=$'\033[0m'
+BOLD=$'\033[1m'
+
+FG_BRIGHT=$'\033[38;2;{{ fg_bright.rgb }}m'
+FG_DIM=$'\033[38;2;{{ fg_dim.rgb }}m'
+FG_MUTED=$'\033[38;2;{{ comment.rgb }}m'
+FG_BORDER=$'\033[38;2;{{ border.rgb }}m'
+FG_GREEN=$'\033[38;2;{{ green.rgb }}m'
+FG_BLUE=$'\033[38;2;{{ blue.rgb }}m'
+FG_CYAN=$'\033[38;2;{{ cyan.rgb }}m'
+FG_YELLOW=$'\033[38;2;{{ yellow.rgb }}m'
+FG_ORANGE=$'\033[38;2;{{ orange.rgb }}m'
+FG_RED=$'\033[38;2;{{ red.rgb }}m'
+FG_PURPLE=$'\033[38;2;{{ purple.rgb }}m'
+
+FG_PANEL=$'\033[38;2;{{ line.rgb }}m'
+BG_PANEL=$'\033[48;2;{{ line.rgb }}m'
+FG_ACCENT=$'\033[38;2;{{ selection.rgb }}m'
+BG_ACCENT=$'\033[48;2;{{ selection.rgb }}m'
+
+CAP_L=""
+CAP_R=""
+
+payload=$(cat 2>/dev/null || true)
+
+agent_state="idle"
+model_name="agy"
+model_effort=""
+cwd=""
+used_pct=""
+total_in="0"
+total_out="0"
+ctx_size="0"
+conv_title=""
+
+if [ -n "$payload" ] && command -v jq >/dev/null 2>&1; then
+  {
+    IFS= read -r agent_state || true
+    IFS= read -r model_name || true
+    IFS= read -r model_effort || true
+    IFS= read -r cwd || true
+    IFS= read -r used_pct || true
+    IFS= read -r total_in || true
+    IFS= read -r total_out || true
+    IFS= read -r ctx_size || true
+    IFS= read -r conv_title || true
+  } < <(printf '%s' "$payload" | jq -r '
+    (.agent_state // "idle"),
+    (.model.display_name // .model.id // "agy"),
+    (.model.effort // ""),
+    (.workspace.current_dir // .cwd // ""),
+    ((.context_window.used_percentage // "") | if . == "" then "" else (tonumber | round | tostring) end),
+    ((.context_window.total_input_tokens // 0) | tonumber | floor | tostring),
+    ((.context_window.total_output_tokens // 0) | tonumber | floor | tostring),
+    ((.context_window.context_window_size // 0) | tonumber | floor | tostring),
+    ((.conversation_title // "") | gsub("[\r\n\t]+"; " "))
+  ' 2>/dev/null || true)
+fi
+
+fmt_tokens() {
+  local n="${1:-0}"
+  if [ "$n" -ge 1000000 ] 2>/dev/null; then
+    printf '%d.%dM' $((n / 1000000)) $(((n % 1000000) / 100000))
+  elif [ "$n" -ge 1000 ] 2>/dev/null; then
+    printf '%dk' $((n / 1000))
+  else
+    printf '%d' "$n"
+  fi
+}
+
+# 1. Agent state glyph & colour
+case "$agent_state" in
+  idle|"")
+    state_icon="●"
+    state_color="$FG_GREEN"
+    ;;
+  thinking)
+    state_icon="◐"
+    state_color="$FG_PURPLE"
+    ;;
+  working|tool_use|running)
+    state_icon="⚡"
+    state_color="$FG_YELLOW"
+    ;;
+  error|failed)
+    state_icon="✘"
+    state_color="$FG_RED"
+    ;;
+  *)
+    state_icon="●"
+    state_color="$FG_CYAN"
+    ;;
+esac
+
+# 2. Pill 1: state + model (+ optional effort)
+pill1="${FG_PANEL}${CAP_L}${BG_PANEL} ${state_color}${state_icon} ${BOLD}${FG_BRIGHT}${model_name}${RESET}${BG_PANEL}"
+if [ -n "$model_effort" ]; then
+  pill1+=" ${FG_MUTED}· ${FG_PURPLE}${model_effort}"
+fi
+pill1+=" "
+
+# 3. Pill 2: directory + git branch/dirty
+dir_name=""
+if [ -n "$cwd" ]; then
+  if [ "$cwd" = "$HOME" ]; then
+    dir_name="~"
+  else
+    dir_name=$(basename "$cwd")
+  fi
+fi
+
+git_branch=""
+git_dirty=""
+if [ -n "$cwd" ] && [ -d "$cwd" ] && command -v git >/dev/null 2>&1; then
+  git_branch=$(git -C "$cwd" --no-optional-locks symbolic-ref --short HEAD 2>/dev/null \
+    || git -C "$cwd" --no-optional-locks rev-parse --short HEAD 2>/dev/null \
+    || true)
+  if [ -n "$git_branch" ]; then
+    if ! git -C "$cwd" --no-optional-locks diff --quiet 2>/dev/null \
+      || ! git -C "$cwd" --no-optional-locks diff --cached --quiet 2>/dev/null; then
+      git_dirty="*"
+    fi
+  fi
+fi
+
+pill2=""
+if [ -n "$dir_name" ] || [ -n "$git_branch" ]; then
+  pill2="${FG_PANEL}${BG_ACCENT}${CAP_R}${BG_ACCENT}"
+  if [ -n "$dir_name" ]; then
+    pill2+=" ${BOLD}${FG_BLUE}${dir_name}${RESET}${BG_ACCENT}"
+  fi
+  if [ -n "$git_branch" ]; then
+    pill2+=" ${FG_GREEN}${git_branch}"
+    if [ -n "$git_dirty" ]; then
+      pill2+="${FG_YELLOW}${git_dirty}"
+    fi
+  fi
+  pill2+=" ${RESET}${FG_ACCENT}${CAP_R}${RESET}"
+else
+  pill2="${RESET}${FG_PANEL}${CAP_R}${RESET}"
+fi
+
+# 4. Context window bar + percentage + compact token ratio
+ctx_segment=""
+if [ -n "$used_pct" ] || [ "${ctx_size:-0}" -gt 0 ] 2>/dev/null; then
+  pct="${used_pct:-0}"
+  if [ "$pct" -lt 0 ] 2>/dev/null; then pct=0; fi
+  if [ "$pct" -gt 100 ] 2>/dev/null; then pct=100; fi
+
+  if [ "$pct" -ge 90 ]; then
+    bar_color="$FG_RED"
+  elif [ "$pct" -ge 80 ]; then
+    bar_color="$FG_ORANGE"
+  elif [ "$pct" -ge 60 ]; then
+    bar_color="$FG_YELLOW"
+  else
+    bar_color="$FG_GREEN"
+  fi
+
+  bar_width=8
+  filled=$(( (pct * bar_width + 50) / 100 ))
+  if [ "$filled" -gt "$bar_width" ]; then filled="$bar_width"; fi
+  if [ "$pct" -gt 0 ] && [ "$filled" -eq 0 ]; then filled=1; fi
+  empty=$((bar_width - filled))
+
+  bar_filled=""
+  bar_empty=""
+  for ((i = 0; i < filled; i++)); do bar_filled+="━"; done
+  for ((i = 0; i < empty; i++)); do bar_empty+="─"; done
+
+  ctx_segment="  ${bar_color}${bar_filled}${FG_BORDER}${bar_empty} ${bar_color}${pct}%${RESET}"
+  if [ "${ctx_size:-0}" -gt 0 ] 2>/dev/null; then
+    total_used=$(( ${total_in:-0} + ${total_out:-0} ))
+    if [ "$total_used" -gt 0 ] 2>/dev/null; then
+      ctx_segment+=" ${FG_DIM}($(fmt_tokens "$total_used")/$(fmt_tokens "$ctx_size"))${RESET}"
+    else
+      ctx_segment+=" ${FG_DIM}($(fmt_tokens "$ctx_size"))${RESET}"
+    fi
+  fi
+fi
+
+# 5. Optional conversation title (truncated)
+title_segment=""
+if [ -n "$conv_title" ]; then
+  max_len=32
+  if [ "${#conv_title}" -gt "$max_len" ]; then
+    conv_title="${conv_title:0:$((max_len - 1))}…"
+  fi
+  title_segment="  ${FG_MUTED}${conv_title}${RESET}"
+fi
+
+printf '%s%s%s%s\n' "$pill1" "$pill2" "$ctx_segment" "$title_segment"
