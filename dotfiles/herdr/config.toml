@@ -1,0 +1,50 @@
+onboarding = false
+
+[keys]
+prefix = "ctrl+b"
+new_tab = "cmd+t"
+close_pane = "cmd+w"
+reload_config = "cmd+shift+r"
+# Same split keys as tmux (tmux.conf) and WezTerm's Hyper-a pane mode
+# (wezterm/panes.lua): = side by side, - top and bottom.
+split_vertical = "prefix+="
+split_horizontal = "prefix+minus"
+
+# Workspace switching keys must be explicitly listed out
+switch_tab = "cmd+1..9"
+#switch_workspace = "cmd+shift+1..9"
+focus_agent = "cmd+shift+1..9"
+
+[theme]
+name = "one-dark"
+auto_switch = false
+
+# [[keys.command]]
+# key = "prefix+e"
+# type = "shell"
+# command = "herdr plugin pane open --plugin ttt.editor --entrypoint editor"
+# description = "open TTT editor"
+[[keys.command]]
+key = "prefix+e"
+type = "plugin_action"
+command = "ttt.editor.open"
+description = "Open TTT editor on the active machine"
+
+[[keys.command]]
+key = "prefix+o"
+type = "plugin_action"
+command = "chmarax.herdr-nvim.pick-file"
+description = "open file from agent output"
+
+
+[terminal]
+default_shell = "/opt/homebrew/bin/nu"
+
+[ui]
+status_indicators = "symbols"
+
+[ui.sound]
+enabled = false
+
+[experimental]
+kitty_graphics = true

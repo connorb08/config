@@ -34,6 +34,14 @@ source = "../../../dotfiles/sesh/sesh.toml"
 mode = "symlink"
 variants = [{ os = "unix" }]
 
+# Only config.toml is linked: the rest of ~/.config/herdr is sessions, logs,
+# sockets and plugin checkouts. herdr edits the file in place (it follows the
+# link), so changes it makes land here.
+[dotfiles."~/.config/herdr/config.toml"]
+source = "../../../dotfiles/herdr/config.toml"
+mode = "symlink"
+variants = [{ os = "unix" }]
+
 # TPM, tmux's plugin manager; tmux.conf lists the plugins. Not in this repo, so
 # the plugins it downloads stay out of it too.
 [bootstrap.repos]
