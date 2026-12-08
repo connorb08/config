@@ -8,3 +8,9 @@ editor = "nvim"
 # delta needs git-style diffs
 pager = "delta"
 diff-formatter = ":git"
+
+[signing]
+backend = "gpg"
+key = "YOUR_GPG_KEY_ID"
+behavior = "own"
+
