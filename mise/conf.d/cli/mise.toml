@@ -2,6 +2,7 @@
 [dotfiles]
 "~/.config/eza/theme.yml" = { source = "../../../dotfiles/eza/theme.yml", mode = "symlink" }
 "~/.config/starship.toml" = { source = "../../../dotfiles/starship/starship.toml", mode = "symlink" }
+"~/.config/atuin/config.toml" = { source = "../../../dotfiles/atuin/config.toml", mode = "symlink" }
 
 [dotfiles."bat/themes/One Monokai Darker.tmTheme"]
 source = "../../../dotfiles/yazi/flavors/one-monokai-darker.yazi/tmtheme.xml"

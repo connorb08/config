@@ -18,6 +18,25 @@ local ui_font_size = 16.0
 
 local M = {}
 
+-- The window frame, with a thin border in `border` (the background colour
+-- when omitted). hooks.lua recolours it while Hyper-a waits for a key; the
+-- border is always there, so the recolour never resizes the terminal.
+function M.window_frame(border)
+    border = border or theme.colors.background
+    return {
+        font = ui_font,
+        font_size = ui_font_size,
+        border_left_width = '2px',
+        border_right_width = '2px',
+        border_top_height = '2px',
+        border_bottom_height = '2px',
+        border_left_color = border,
+        border_right_color = border,
+        border_top_color = border,
+        border_bottom_color = border,
+    }
+end
+
 function M.apply_to_config(config)
     config.color_schemes = { [theme.name] = theme.colors }
     config.color_scheme = theme.name
@@ -32,7 +51,7 @@ function M.apply_to_config(config)
     config.char_select_font = ui_font
     config.char_select_font_size = ui_font_size
 
-    config.window_frame = { font = ui_font, font_size = ui_font_size }
+    config.window_frame = M.window_frame()
     config.window_decorations = 'RESIZE'
     -- config.window_padding = { left = 80, right = 80, top = 60, bottom = 60 }
     config.window_padding = { left = 8, right = 8, top = 6, bottom = 6 }

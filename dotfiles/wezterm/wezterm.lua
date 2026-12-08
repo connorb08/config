@@ -14,6 +14,7 @@ local modules = {
     'appearance', -- fonts, colour scheme, window chrome
     'tabs',       -- tab bar and tab titles
     'keys',       -- key bindings
+    'panes',      -- Hyper-a pane mode (after 'keys': adds to its bindings)
     'hooks',
 }
 

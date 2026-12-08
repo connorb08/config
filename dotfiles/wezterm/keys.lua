@@ -72,25 +72,6 @@ local mac_keys = {
         end),
     },
 }
--- Panes, tmux-style: press the leader (Hyper-a, i.e. Caps Lock-a), let go,
--- then one key. The keys match tmux.conf, so the same muscle memory works with
--- or without tmux. Hyper is Ctrl+Shift+Cmd; WezTerm doesn't tell left and
--- right modifiers apart, so any Ctrl+Shift+Cmd+a counts.
-local pane_keys = {
-    { key = '|', mods = 'LEADER|SHIFT', action = act.SplitHorizontal { domain = 'CurrentPaneDomain' } },
-    { key = '-', mods = 'LEADER',       action = act.SplitVertical { domain = 'CurrentPaneDomain' } },
-    { key = 'x', mods = 'LEADER',       action = act.CloseCurrentPane { confirm = true } },
-    { key = 'z', mods = 'LEADER',       action = act.TogglePaneZoomState },
-    { key = 'h', mods = 'LEADER',       action = act.ActivatePaneDirection 'Left' },
-    { key = 'j', mods = 'LEADER',       action = act.ActivatePaneDirection 'Down' },
-    { key = 'k', mods = 'LEADER',       action = act.ActivatePaneDirection 'Up' },
-    { key = 'l', mods = 'LEADER',       action = act.ActivatePaneDirection 'Right' },
-    { key = 'H', mods = 'LEADER|SHIFT', action = act.AdjustPaneSize { 'Left', 5 } },
-    { key = 'J', mods = 'LEADER|SHIFT', action = act.AdjustPaneSize { 'Down', 5 } },
-    { key = 'K', mods = 'LEADER|SHIFT', action = act.AdjustPaneSize { 'Up', 5 } },
-    { key = 'L', mods = 'LEADER|SHIFT', action = act.AdjustPaneSize { 'Right', 5 } },
-}
-
 -- for i = 1, 9 do
 --     table.insert(mac_keys, { key = tostring(i), mods = 'SUPER', action = off })
 -- end
@@ -104,14 +85,9 @@ function M.apply_to_config(config)
     -- Ensure Option keys act as Meta/Alt rather than typing special characters (like ß or ∂)
     -- config.send_composed_key_when_left_alt_is_pressed = false
 
-    config.leader = { key = 'a', mods = 'CTRL|SHIFT|SUPER', timeout_milliseconds = 1000 }
-
-    local keys = {}
-    for _, k in ipairs(pane_keys) do table.insert(keys, k) end
     if platform.is_mac then
-        for _, k in ipairs(mac_keys) do table.insert(keys, k) end
+        config.keys = mac_keys
     end
-    config.keys = keys
 end
 
 return M

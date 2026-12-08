@@ -1,0 +1,22 @@
+# Atuin client config. Only overrides are listed; `atuin default-config` prints
+# every option with its default.
+
+## Don't record commands that start with whitespace (space, tab, ...), like
+## HISTCONTROL=ignorespace / hist_ignore_space. Atuin skips a single leading
+## space on its own, but not tabs or other whitespace. `atuin history prune`
+## deletes entries already saved that match this filter.
+history_filter = [
+  '^\s',
+]
+
+## Delete the selected entry from history, straight from the search list
+## (Shift+Delete, which is Shift+Fn+Backspace on a Mac keyboard). In the
+## inspector (Ctrl+O), Ctrl+D deletes the inspected entry, as it does by default.
+[keymap.emacs]
+"shift-delete" = "delete"
+
+[keymap.vim-insert]
+"shift-delete" = "delete"
+
+[keymap.vim-normal]
+"shift-delete" = "delete"
