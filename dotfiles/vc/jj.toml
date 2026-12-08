@@ -11,6 +11,6 @@ diff-formatter = ":git"
 
 [signing]
 backend = "gpg"
-key = "YOUR_GPG_KEY_ID"
+key = "489946A58F94F8CB"
 behavior = "own"
 
