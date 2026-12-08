@@ -5,7 +5,7 @@ use clap::{Parser, Subcommand};
     name = "cb",
     bin_name = "cb",
     version,
-    about = "Workstation config, dotfiles, secrets, and mise/chezmoi manager (run with no args for TUI)"
+    about = "Workstation config, dotfiles, secrets, and mise manager (run with no args for TUI)"
 )]
 pub struct Cli {
     #[command(subcommand)]

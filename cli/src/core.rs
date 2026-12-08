@@ -104,9 +104,9 @@ pub const CONFIG_TARGETS: &[ConfigTarget] = &[
         post_edit: PostEditHook::Palette,
     },
     ConfigTarget {
-        name: "chezmoi",
-        rel_path: "chezmoi/.chezmoi.toml.tmpl",
-        description: "Chezmoi bootstrap configuration template",
+        name: "setup",
+        rel_path: "setup.sh",
+        description: "One-liner workstation bootstrap script",
         post_edit: PostEditHook::None,
     },
     ConfigTarget {
@@ -264,7 +264,6 @@ pub fn run_doctor(repo: &Path) -> String {
     // 2. Core tools
     let tools = [
         ("mise", &["--version"][..]),
-        ("chezmoi", &["--version"][..]),
         ("nu", &["--version"][..]),
         ("age", &["--version"][..]),
         ("gopass", &["--version"][..]),
@@ -329,11 +328,11 @@ pub fn run_doctor(repo: &Path) -> String {
 
         let mise_local = home.join(".config").join("mise").join("config.local.toml");
         if mise_local.is_file() {
-            check("OK", "Chezmoi ~/.config/mise/config.local.toml present".into());
+            check("OK", "Machine-local ~/.config/mise/config.local.toml present".into());
         } else {
             check(
                 "WARN",
-                "~/.config/mise/config.local.toml missing (run `chezmoi init --source ~/.dotfiles --apply`)".into(),
+                "~/.config/mise/config.local.toml missing (run `mise run setup --only secrets,sync`)".into(),
             );
         }
     }

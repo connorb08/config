@@ -130,10 +130,10 @@ variants = [{ os = "unix", target = "~/.local/bin/dotfiles-autosync" }]
 # Files that applications rewrite themselves (editor settings and the like)
 # can be tracked in place with `mise dot track <path>` and synced through a
 # separate private repository (`[history.origin]` in ~/.config/mise/config.local.toml,
-# managed by chezmoi). Enable both watchers with `mise -E sync bootstrap services apply`.
+# managed by `mise run setup`). Enable both watchers with `mise -E sync bootstrap services apply`.
 
 [tasks."secrets:age-keygen"]
-description = "Generate ~/.config/mise/age.txt for mise & chezmoi encryption"
+description = "Generate ~/.config/mise/age.txt for mise dotfile encryption"
 shell = "nu -c"
 run = '''
 let key_path = ($nu.home-dir | path join ".config" "mise" "age.txt")
@@ -151,7 +151,7 @@ let pub = (open --raw $key_path | lines | where {|l| $l =~ '^# public key:' } | 
 print $"Public recipient: ($pub)"
 print ""
 print "Next steps:"
-print "  1. Store this recipient in chezmoi (`chezmoi init`) so ~/.config/mise/config.local.toml sets [history.encryption]."
+print "  1. Run `mise run setup --only secrets,sync` to write [history.encryption] into ~/.config/mise/config.local.toml."
 print "  2. Keep a backup of ~/.config/mise/age.txt in your password manager (never commit it unencrypted)."
 '''
 

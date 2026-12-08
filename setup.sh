@@ -129,8 +129,9 @@ else
   fi
 fi
 
-# 4. Build setup wizard arguments
-set -- -C "$DOTFILES_DIR" run setup "$@"
+# 4. Build setup wizard arguments (--skip-tools avoids installing all 36 tools
+# before the wizard even prompts or previews --dry-run).
+set -- -C "$DOTFILES_DIR" run --skip-tools setup "$@"
 if [ -n "${SETUP_PROFILE:-}" ]; then
   set -- "$@" --profile "$SETUP_PROFILE"
 fi

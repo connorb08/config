@@ -41,7 +41,7 @@ mise trust (Join-Path $HOME ".config\mise\config.local.toml") 2>$null
 Write-Host "setup: ensuring nushell is installed..."
 mise -C $DotfilesDir install nushell
 
-$ArgsList = @("-C", $DotfilesDir, "run", "setup")
+$ArgsList = @("-C", $DotfilesDir, "run", "--skip-tools", "setup")
 if ($env:SETUP_PROFILE) { $ArgsList += @("--profile", $env:SETUP_PROFILE) }
 if ($env:SETUP_GOPASS_STORE) { $ArgsList += @("--gopass-store", $env:SETUP_GOPASS_STORE) }
 if ($env:SETUP_GOPASS_MODE) { $ArgsList += @("--gopass-mode", $env:SETUP_GOPASS_MODE) }

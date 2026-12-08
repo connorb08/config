@@ -2,7 +2,7 @@
 name = "cb"
 version = "0.1.0"
 edition = "2024"
-description = "Workstation config, dotfiles, secrets, and mise/chezmoi CLI + TUI"
+description = "Workstation config, dotfiles, secrets, and mise CLI + TUI"
 
 [[bin]]
 name = "cb"
