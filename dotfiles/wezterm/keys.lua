@@ -72,10 +72,10 @@ local mac_keys = {
         end),
     },
 }
--- Panes, tmux-style: press the leader (Ctrl-a), let go, then one key. The
--- keys match tmux.conf, so the same muscle memory works with or without tmux.
--- Cmd-Left still reaches the shell as Ctrl-a (SendKey skips the leader); to
--- type a literal Ctrl-a, press it twice.
+-- Panes, tmux-style: press the leader (Hyper-a, i.e. Caps Lock-a), let go,
+-- then one key. The keys match tmux.conf, so the same muscle memory works with
+-- or without tmux. Hyper is Ctrl+Shift+Cmd; WezTerm doesn't tell left and
+-- right modifiers apart, so any Ctrl+Shift+Cmd+a counts.
 local pane_keys = {
     { key = '|', mods = 'LEADER|SHIFT', action = act.SplitHorizontal { domain = 'CurrentPaneDomain' } },
     { key = '-', mods = 'LEADER',       action = act.SplitVertical { domain = 'CurrentPaneDomain' } },
@@ -89,7 +89,6 @@ local pane_keys = {
     { key = 'J', mods = 'LEADER|SHIFT', action = act.AdjustPaneSize { 'Down', 5 } },
     { key = 'K', mods = 'LEADER|SHIFT', action = act.AdjustPaneSize { 'Up', 5 } },
     { key = 'L', mods = 'LEADER|SHIFT', action = act.AdjustPaneSize { 'Right', 5 } },
-    { key = 'a', mods = 'LEADER|CTRL',  action = act.SendKey { key = 'a', mods = 'CTRL' } },
 }
 
 -- for i = 1, 9 do
@@ -105,7 +104,7 @@ function M.apply_to_config(config)
     -- Ensure Option keys act as Meta/Alt rather than typing special characters (like ß or ∂)
     -- config.send_composed_key_when_left_alt_is_pressed = false
 
-    config.leader = { key = 'a', mods = 'CTRL', timeout_milliseconds = 1000 }
+    config.leader = { key = 'a', mods = 'CTRL|SHIFT|SUPER', timeout_milliseconds = 1000 }
 
     local keys = {}
     for _, k in ipairs(pane_keys) do table.insert(keys, k) end
