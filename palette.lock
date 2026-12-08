@@ -6,7 +6,7 @@
   "dotfiles/shells/fish/config.d/fzf.fish": "6cfc4243ac719f2af205c4f74ceae6dcad07d5dbeea28f72ce06a3c3ced9e1d8",
   "dotfiles/shells/fish/one-monokai-darker.theme": "c0b8e28be7a3216646a0278b7b4b61ad93b020643c64ed8edf8aa99fdbe24939",
   "dotfiles/shells/nushell/config.d/completion.nu": "da8645ecaa1bd12b7e358e1a998e629084cbf8a567e125a2956a7df1501135f8",
-  "dotfiles/shells/nushell/config.d/environment.nu": "a9b6aca14cec18664364e4633db4634e62b47dcafba75a5fe5a2fad598a65160",
+  "dotfiles/shells/nushell/config.d/environment.nu": "e1727b6bbd51479938ec56ba93bc5bdb9ad9cd044217adfcf3c454bf95869c37",
   "dotfiles/shells/nushell/config.d/theme.nu": "39999c2b035020ebcf5be926a0268095b5b858f85bb94bd9efed231aeb40c2a5",
   "dotfiles/shells/shared/environment.sh": "4bee95fe3e1dcc6f317cb06e5195b693d809e1dfb5f3675c80e62dd812677efb",
   "dotfiles/shells/shared/fzf.sh": "70e721f3e713f7ffd70e539fd9658b5a14b0c7d8088d2dc41b9ddded504366e1",

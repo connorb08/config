@@ -29,10 +29,22 @@ if $nu.os-info.name != "windows" {
     $env.MANPAGER = "sh -c 'col -bx | bat --language=man --plain'"
     $env.MANROFFOPT = "-c"
 }
-$env.FZF_DEFAULT_OPTS = "--height=40% --layout=reverse --border --color=fg:#abb2bf,bg:#12151a,hl:#b96aff,fg+:#abb2bf,bg+:#1c2128,hl+:#b96aff,info:#f9df6f,prompt:#8fd959,pointer:#ff5a67,marker:#ff5a67,spinner:#f9df6f,header:#636b78"
 $env.BAT_THEME = "One Monokai Darker"
 $env.EZA_CONFIG_DIR = ($nu.home-dir | path join ".config" "eza")
-$env.FZF_DEFAULT_COMMAND = "fd --type f --hidden --follow --exclude .git"
+if (which fzf | is-not-empty) {
+    $env.FZF_DEFAULT_OPTS = "--height=40% --layout=reverse --border --color=fg:#abb2bf,bg:#12151a,hl:#b96aff,fg+:#abb2bf,bg+:#1c2128,hl+:#b96aff,info:#f9df6f,prompt:#8fd959,pointer:#ff5a67,marker:#ff5a67,spinner:#f9df6f,header:#636b78"
+    if (which fd | is-not-empty) {
+        $env.FZF_DEFAULT_COMMAND = "fd --type f --hidden --follow --exclude .git"
+        $env.FZF_CTRL_T_COMMAND = $env.FZF_DEFAULT_COMMAND
+        $env.FZF_ALT_C_COMMAND = "fd --type d --hidden --follow --exclude .git"
+    }
+    if (which bat | is-not-empty) {
+        $env.FZF_CTRL_T_OPTS = "--preview 'bat --color=always --style=numbers --line-range=:200 {}'"
+    }
+    if (which eza | is-not-empty) {
+        $env.FZF_ALT_C_OPTS = "--preview 'eza --tree --level=2 --color=always {}'"
+    }
+}
 let kube_dir = ($nu.home-dir | path join ".kube")
 if ($kube_dir | path exists) {
     let kube_configs = (

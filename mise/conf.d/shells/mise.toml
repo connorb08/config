@@ -82,20 +82,40 @@ description = "Generate the integrations nushell autoloads, and migrate history 
 depends = ["setup:shell-aliases"]
 shell = "nu -c"
 run = """
-let autoload_dir = ($nu.data-dir | path join "vendor/autoload")
+let autoload_dir = ($nu.data-dir | path join "vendor" "autoload")
 mkdir $autoload_dir
 
-# Generate Starship integration (automatically loaded by Nushell)
-starship init nu | save -f ($autoload_dir | path join "starship.nu")
+# Remove legacy unnumbered autoload files so numbered ordering always wins.
+for legacy in ["mise.nu" "carapace.nu" "fzf.nu" "atuin.nu" "zoxide.nu" "starship.nu"] {
+    let p = ($autoload_dir | path join $legacy)
+    if ($p | path exists) { rm -f $p }
+}
 
-# Generate mise activation in the same autoload directory
-mise activate nu | save -f ($autoload_dir | path join "mise.nu")
+# Numbered so fzf (30) loads before atuin (40): Atuin retains Ctrl+R while
+# fzf keeps Ctrl+T and Alt+C.
+let integrations = [
+    { file: "10-mise.nu",     bin: "mise",     args: ["activate" "nu"] }
+    { file: "20-carapace.nu", bin: "carapace", args: ["_carapace" "nushell"] }
+    { file: "30-fzf.nu",      bin: "fzf",      args: ["--nushell"] }
+    { file: "40-atuin.nu",    bin: "atuin",    args: ["init" "nu"] }
+    { file: "50-zoxide.nu",   bin: "zoxide",   args: ["init" "nushell"] }
+    { file: "60-starship.nu", bin: "starship", args: ["init" "nu"] }
+]
 
-# zoxide: `z <dir>` jumps to a directory you have visited, `zi` picks one
-zoxide init nushell | save -f ($autoload_dir | path join "zoxide.nu")
-
-# carapace: completions for external commands (git, kubectl, gh, ...)
-carapace _carapace nushell | save -f ($autoload_dir | path join "carapace.nu")
+mut generated = []
+for item in $integrations {
+    let target = ($autoload_dir | path join $item.file)
+    if (which $item.bin | is-not-empty) {
+        let out = (run-external $item.bin ...$item.args | complete)
+        if $out.exit_code == 0 and ($out.stdout | is-not-empty) {
+            $out.stdout | save -f $target
+            $generated ++= [$item.bin]
+        }
+    } else if ($target | path exists) {
+        rm -f $target
+    }
+}
+print $"nushell: generated autoloads for ($generated | str join ', ')"
 
 # One time only: copy the old plain-text history into the sqlite history that
 # config.nu now uses. history.txt is left in place.

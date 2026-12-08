@@ -7,7 +7,7 @@ export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 if ! command -v brew >/dev/null 2>&1; then
   for brew in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
     if [ -x "$brew" ]; then
-      eval "$("$brew" shellenv)"
+      eval "$("$brew" shellenv sh)"
       break
     fi
   done
