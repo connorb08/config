@@ -102,17 +102,25 @@ export def render-mise-local-config [dotfiles_live_repo: string, age_recipient: 
 
 def read-age-recipient [] {
     let key_path = ($nu.home-dir | path join ".config" "mise" "age.txt")
-    if not ($key_path | path exists) { return "" }
-    try {
-        open --raw $key_path
-        | lines
-        | where {|l| $l =~ '^# public key:' }
-        | first
-        | str replace '# public key: ' ''
-        | str trim
-    } catch {
-        ""
+    if ($key_path | path exists) {
+        let pub = (try {
+            open --raw $key_path
+            | lines
+            | where {|l| $l =~ '^# public key:' }
+            | first
+            | str replace '# public key: ' ''
+            | str trim
+        } catch { "" })
+        if ($pub | is-not-empty) { return $pub }
     }
+    if (which gopass | is-not-empty) {
+        let out = (^gopass age identities | complete)
+        if $out.exit_code == 0 {
+            let found = ($out.stdout | parse --regex '(?<key>age1[0-9a-z]+)' | get -o key.0 | default "")
+            if ($found | is-not-empty) { return $found }
+        }
+    }
+    ""
 }
 
 def read-existing-dotfiles-live [] {

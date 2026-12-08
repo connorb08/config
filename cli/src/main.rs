@@ -63,10 +63,6 @@ fn main() -> ExitCode {
             ToolsAction::Outdated => core::run_interactive("mise", &["outdated"], Some(&repo)),
         },
         Some(Command::Secrets { action }) => match action {
-            SecretsAction::Scan => {
-                println!("{}", core::scan_secrets(&repo));
-                Ok(())
-            }
             SecretsAction::Keygen => {
                 core::run_interactive("mise", &["run", "secrets:age-keygen"], Some(&repo))
             }

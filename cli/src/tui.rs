@@ -32,7 +32,6 @@ enum ActionKind {
     Sync,
     ConfigApply,
     ConfigDiff,
-    SecretsScan,
     ToolsList,
     ToolsOutdated,
     OpenConfigs,
@@ -68,11 +67,6 @@ const MENU_ACTIONS: &[MenuAction] = &[
         label: "config diff",
         description: "Show pending config diffs",
         kind: ActionKind::ConfigDiff,
-    },
-    MenuAction {
-        label: "secrets scan",
-        description: "Scan repo with gitleaks",
-        kind: ActionKind::SecretsScan,
     },
     MenuAction {
         label: "tools list",
@@ -243,9 +237,6 @@ fn app_loop(terminal: &mut DefaultTerminal, repo: &Path) -> io::Result<()> {
                                             output = core::apply_configs(repo)
                                         }
                                         ActionKind::ConfigDiff => output = core::diff_configs(repo),
-                                        ActionKind::SecretsScan => {
-                                            output = core::scan_secrets(repo)
-                                        }
                                         ActionKind::ToolsList => output = core::list_tools(repo),
                                         ActionKind::ToolsOutdated => {
                                             let (ok, res) =

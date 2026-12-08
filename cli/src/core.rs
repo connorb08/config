@@ -271,6 +271,36 @@ pub fn run_interactive(program: &str, args: &[&str], cwd: Option<&Path>) -> Resu
     }
 }
 
+fn age_key_candidates(home: &Path) -> Vec<PathBuf> {
+    let mut paths = Vec::new();
+    for var in ["MISE_AGE_KEY_FILE", "SOPS_AGE_KEY_FILE", "AGE_KEY_FILE"] {
+        if let Ok(val) = env::var(var) {
+            if !val.trim().is_empty() {
+                paths.push(PathBuf::from(val));
+            }
+        }
+    }
+    paths.push(home.join(".config").join("mise").join("age.txt"));
+    paths.push(home.join(".config").join("gopass").join("age").join("identities"));
+    #[cfg(windows)]
+    if let Ok(appdata) = env::var("APPDATA") {
+        paths.push(PathBuf::from(appdata).join("gopass").join("age").join("identities"));
+    }
+    paths.push(home.join(".config").join("sops").join("age").join("keys.txt"));
+    paths.push(home.join(".config").join("age").join("key.txt"));
+    paths
+}
+
+fn expand_tilde(path: &str, home: &Path) -> PathBuf {
+    if let Some(rest) = path.strip_prefix("~/") {
+        home.join(rest)
+    } else if path == "~" {
+        home.to_path_buf()
+    } else {
+        PathBuf::from(path)
+    }
+}
+
 pub fn run_doctor(repo: &Path) -> String {
     let mut lines: Vec<String> = vec![
         format!("=== cb doctor ({}) ===", repo.display()),
@@ -327,41 +357,74 @@ pub fn run_doctor(repo: &Path) -> String {
         }
     }
 
-    // 3. Age identity & mise global configs
+    // 3. Age identity, gopass password store & mise global configs
     if let Some(home) = home_dir() {
-        let age_key = home.join(".config").join("mise").join("age.txt");
-        if age_key.is_file() {
-            #[cfg(unix)]
-            {
-                use std::os::unix::fs::PermissionsExt;
-                if let Ok(meta) = fs::metadata(&age_key) {
-                    let mode = meta.permissions().mode() & 0o777;
-                    if mode == 0o600 {
-                        check("OK", format!("age key present ({}, 0600)", age_key.display()));
-                    } else {
-                        check(
-                            "WARN",
-                            format!(
-                                "age key permissions are {:o}, expected 600 ({})",
-                                mode,
-                                age_key.display()
-                            ),
-                        );
+        let found_keys: Vec<PathBuf> = age_key_candidates(&home)
+            .into_iter()
+            .filter(|p| p.is_file())
+            .collect();
+
+        if !found_keys.is_empty() {
+            for age_key in found_keys {
+                #[cfg(unix)]
+                {
+                    use std::os::unix::fs::PermissionsExt;
+                    if let Ok(meta) = fs::metadata(&age_key) {
+                        let mode = meta.permissions().mode() & 0o777;
+                        if mode & 0o077 == 0 {
+                            check("OK", format!("age key present ({}, {:04o})", age_key.display(), mode));
+                        } else {
+                            check(
+                                "WARN",
+                                format!(
+                                    "age key permissions are {:o}, expected 600 ({})",
+                                    mode,
+                                    age_key.display()
+                                ),
+                            );
+                        }
                     }
                 }
-            }
-            #[cfg(not(unix))]
-            {
-                check("OK", format!("age key present ({})", age_key.display()));
+                #[cfg(not(unix))]
+                {
+                    check("OK", format!("age key present ({})", age_key.display()));
+                }
             }
         } else {
-            check(
-                "WARN",
-                format!(
-                    "age key missing ({}); run `cb secrets keygen`",
-                    age_key.display()
-                ),
-            );
+            let (gp_ok, gp_ids) = run_capture("gopass", &["age", "identities"], None);
+            let recipient = gp_ids
+                .split_whitespace()
+                .find(|tok| tok.starts_with("age1"));
+            if gp_ok && recipient.is_some() {
+                check(
+                    "OK",
+                    format!("age identity configured in gopass ({})", recipient.unwrap()),
+                );
+            } else {
+                check(
+                    "WARN",
+                    format!(
+                        "age key missing (checked ~/.config/mise/age.txt and ~/.config/gopass/age/identities); run `cb secrets keygen`"
+                    ),
+                );
+            }
+        }
+
+        let (store_ok, store_out) = run_capture("gopass", &["config", "mounts.path"], None);
+        let store_raw = store_out.trim();
+        if store_ok && !store_raw.is_empty() {
+            let store_path = expand_tilde(store_raw, &home);
+            if store_path.join(".git").exists() {
+                check("OK", format!("gopass store mounted ({})", store_path.display()));
+            } else {
+                check(
+                    "WARN",
+                    format!(
+                        "gopass store not cloned yet ({}); run `mise run gopass:join`",
+                        store_path.display()
+                    ),
+                );
+            }
         }
 
         let mise_cfg = home.join(".config").join("mise").join("config.toml");
@@ -616,11 +679,6 @@ pub fn list_tools(repo: &Path) -> String {
         }
         Err(e) => format!("[FAIL] Could not read {}: {e}", path.display()),
     }
-}
-
-pub fn scan_secrets(repo: &Path) -> String {
-    let (ok, out) = run_capture("mise", &["run", "secrets:scan"], Some(repo));
-    format!("[{}] gitleaks scan\n{out}", if ok { "OK" } else { "FAIL" })
 }
 
 #[cfg(test)]

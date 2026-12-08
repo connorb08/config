@@ -30,7 +30,7 @@ pub enum Command {
         #[command(subcommand)]
         action: Option<ToolsAction>,
     },
-    /// Manage secrets (gitleaks scan, age keygen, encrypted tracking, gopass sync)
+    /// Manage secrets (age keygen, encrypted tracking, gopass sync)
     Secrets {
         #[command(subcommand)]
         action: SecretsAction,
@@ -73,8 +73,6 @@ pub enum ToolsAction {
 
 #[derive(Subcommand, Debug, Clone)]
 pub enum SecretsAction {
-    /// Scan repository history for secrets with gitleaks
-    Scan,
     /// Generate ~/.config/mise/age.txt and print the public recipient
     Keygen,
     /// Track a sensitive file in place with mise age encryption

@@ -115,7 +115,7 @@ fi
 # Build and install the cb / c CLI into ~/.local/bin when cargo is available
 # (or via mise rust@stable when --tools is requested).
 if [ -f "$REPO_DIR/cli/Cargo.toml" ]; then
-  if command -v cargo >/dev/null 2>&1; then
+  if cargo --version >/dev/null 2>&1; then
     echo "dotfiles: building and installing cb CLI..."
     if cargo build --release --manifest-path "$REPO_DIR/cli/Cargo.toml"; then
       mkdir -p "$HOME/.local/bin"

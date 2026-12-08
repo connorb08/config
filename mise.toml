@@ -179,10 +179,11 @@ shell = "nu -c"
 run = '''
 let repo = "{{ config_root }}"
 let manifest = ($repo | path join "cli" "Cargo.toml")
-if (which cargo | is-not-empty) {
+let has_cargo = ((which cargo | is-not-empty) and (^cargo --version | complete).exit_code == 0)
+if $has_cargo {
     ^cargo build --release --manifest-path $manifest
 } else {
-    print "cli: cargo not found; installing rust@stable via mise to build cb..."
+    print "cli: working cargo not found; installing rust@stable via mise to build cb..."
     with-env {MISE_LOCKED: "0"} {
         ^mise exec rust@stable -- cargo build --release --manifest-path $manifest
     }
