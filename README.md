@@ -28,9 +28,9 @@ To avoid conflicts, chezmoi and mise never manage the same file:
 
 2. **Create a private `dotfiles-live` Git repo** (e.g. `git@github.com:<you>/dotfiles-live.git`).
 
-3. **Initialize chezmoi** (prompts for repo URLs, age public key, and profile):
+3. **Initialize chezmoi** (prompts for repo URLs, local checkout path — defaults to `~/.dotfiles`, age public key, and profile):
    ```sh
-   chezmoi init --source ~/config-sync --apply
+   chezmoi init --source ~/.dotfiles --apply
    ```
    *(If you move `chezmoi/` into a separate `chezmoi-bootstrap` repo, run `chezmoi init --apply <chezmoi-bootstrap-url>` instead.)*
 
@@ -57,7 +57,23 @@ To avoid conflicts, chezmoi and mise never manage the same file:
    ```
    *(On Windows PowerShell: `winget install twpayne.chezmoi; chezmoi init --apply git@github.com:connorb08/config.git`)*
 
-Chezmoi installs `mise`, writes `~/.config/mise/config.local.toml`, clones this repo, installs `nushell`, and launches the **setup wizard** (`mise run setup`).
+Chezmoi installs `mise`, writes `~/.config/mise/config.local.toml`, clones this repo into `~/.dotfiles` (configurable via `config_dir`), installs `nushell`, and launches the **setup wizard** (`mise run setup`).
+
+## Devsy / Dev Containers / Workspaces
+
+This repository ships a headless, non-interactive root [`install.sh`](install.sh) that Devsy, DevPod, VS Code Dev Containers, and GitHub Codespaces automatically detect and run.
+
+You can point Devsy directly at this Git repository (or your local `~/.dotfiles` checkout):
+
+```sh
+# One-off workspace
+devsy workspace up <source> --dotfiles https://github.com/connorb08/config.git
+
+# Or set as default across workspaces
+devsy context set-options -o DOTFILES_URL=https://github.com/connorb08/config.git
+```
+
+`install.sh` installs `mise` (if missing), applies all dotfiles via `mise dot apply --force --yes` (symlinking into `~/.config/...`, `~/.tmux.conf`, and shell rc blocks), and clones lightweight zsh/tmux plugins without requiring `sudo` or interactive prompts. Pass `--tools` (or set `DOTFILES_INSTALL_TOOLS=1`) to also install user-local CLI tools from `tools.toml`.
 
 ## Setup Wizard (Interactive & Non-Interactive)
 
