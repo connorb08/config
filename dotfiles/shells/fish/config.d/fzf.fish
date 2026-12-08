@@ -8,5 +8,4 @@ if type -q fzf
     end
     type -q bat; and set -gx FZF_CTRL_T_OPTS "--preview 'bat --color=always --style=numbers --line-range=:200 {}'"
     type -q eza; and set -gx FZF_ALT_C_OPTS "--preview 'eza --tree --level=2 --color=always {}'"
-    fzf --fish | source
 end

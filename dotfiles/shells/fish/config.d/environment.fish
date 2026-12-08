@@ -4,6 +4,7 @@ set -gx VISUAL nvim
 set -gx PAGER moor
 set -gx MOOR "--no-linenumbers --quit-if-one-screen"
 set -gx LESS -FRX
+set -gx CARAPACE_BRIDGES 'zsh,fish,bash,inshellisense'
 # Silences macOS bash's "default shell is now zsh" notice in any bash started from here.
 set -gx BASH_SILENCE_DEPRECATION_WARNING 1
 # WezTerm and tmux show 24-bit colour; without COLORTERM, bat and delta round
