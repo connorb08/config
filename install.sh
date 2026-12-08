@@ -87,6 +87,9 @@ if [ "$DRY_RUN" = "1" ]; then
   if [ "$INSTALL_TOOLS" = "1" ]; then
     echo "[dry-run] mise -C \"$REPO_DIR\" install --yes"
   fi
+  if [ -f "$REPO_DIR/cli/Cargo.toml" ] && { command -v cargo >/dev/null 2>&1 || [ "$INSTALL_TOOLS" = "1" ]; }; then
+    echo "[dry-run] build and install cb/c into $HOME/.local/bin"
+  fi
   exit 0
 fi
 
@@ -107,6 +110,30 @@ fi
 if [ "$INSTALL_TOOLS" = "1" ]; then
   echo "dotfiles: installing pinned CLI tools (user-local)..."
   mise -C "$REPO_DIR" install --yes
+fi
+
+# Build and install the cb / c CLI into ~/.local/bin when cargo is available
+# (or via mise rust@stable when --tools is requested).
+if [ -f "$REPO_DIR/cli/Cargo.toml" ]; then
+  if command -v cargo >/dev/null 2>&1; then
+    echo "dotfiles: building and installing cb CLI..."
+    if cargo build --release --manifest-path "$REPO_DIR/cli/Cargo.toml"; then
+      mkdir -p "$HOME/.local/bin"
+      ln -sf "$REPO_DIR/cli/target/release/cb" "$HOME/.local/bin/cb"
+      ln -sf "$REPO_DIR/cli/target/release/cb" "$HOME/.local/bin/c"
+    else
+      echo "dotfiles: warning: skipped cb CLI build (offline or build error)" >&2
+    fi
+  elif [ "$INSTALL_TOOLS" = "1" ]; then
+    echo "dotfiles: building and installing cb CLI (via mise rust@stable)..."
+    if MISE_LOCKED=0 mise exec rust@stable -- cargo build --release --manifest-path "$REPO_DIR/cli/Cargo.toml"; then
+      mkdir -p "$HOME/.local/bin"
+      ln -sf "$REPO_DIR/cli/target/release/cb" "$HOME/.local/bin/cb"
+      ln -sf "$REPO_DIR/cli/target/release/cb" "$HOME/.local/bin/c"
+    else
+      echo "dotfiles: warning: skipped cb CLI build (offline or build error)" >&2
+    fi
+  fi
 fi
 
 echo "dotfiles: done."

@@ -179,7 +179,14 @@ shell = "nu -c"
 run = '''
 let repo = "{{ config_root }}"
 let manifest = ($repo | path join "cli" "Cargo.toml")
-^cargo build --release --manifest-path $manifest
+if (which cargo | is-not-empty) {
+    ^cargo build --release --manifest-path $manifest
+} else {
+    print "cli: cargo not found; installing rust@stable via mise to build cb..."
+    with-env {MISE_LOCKED: "0"} {
+        ^mise exec rust@stable -- cargo build --release --manifest-path $manifest
+    }
+}
 let bin_dir = ($nu.home-dir | path join ".local" "bin")
 mkdir $bin_dir
 if $nu.os-info.name == "windows" {

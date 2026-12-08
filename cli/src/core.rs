@@ -181,17 +181,62 @@ pub fn find_repo_root() -> Result<PathBuf, String> {
     Err("Could not locate dotfiles repository (expected ~/.dotfiles or set DOTFILES_DIR).".into())
 }
 
+/// Strip ANSI/VT escape sequences (CSI, OSC, and 2-byte ESC codes) and CRs so
+/// captured subprocess output renders cleanly in the TUI and plain CLI.
+pub fn strip_ansi(input: &str) -> String {
+    let mut out = String::with_capacity(input.len());
+    let mut chars = input.chars().peekable();
+    while let Some(c) = chars.next() {
+        if c == '\x1b' {
+            match chars.peek().copied() {
+                // CSI: ESC [ <param/intermediate bytes 0x20..=0x3F>* <final byte 0x40..=0x7E>
+                Some('[') => {
+                    chars.next();
+                    while let Some(next) = chars.next() {
+                        if ('@'..='~').contains(&next) {
+                            break;
+                        }
+                    }
+                }
+                // OSC: ESC ] ... (BEL | ESC \)
+                Some(']') => {
+                    chars.next();
+                    while let Some(next) = chars.next() {
+                        if next == '\x07' {
+                            break;
+                        }
+                        if next == '\x1b' && chars.peek() == Some(&'\\') {
+                            chars.next();
+                            break;
+                        }
+                    }
+                }
+                // Other 2-byte escape sequence (e.g. ESC ( B, ESC c)
+                Some(_) => {
+                    chars.next();
+                }
+                None => {}
+            }
+        } else if c != '\r' {
+            out.push(c);
+        }
+    }
+    out
+}
+
 pub fn run_capture(program: &str, args: &[&str], cwd: Option<&Path>) -> (bool, String) {
     let mut cmd = Command::new(program);
-    cmd.args(args);
+    cmd.args(args)
+        .env("NO_COLOR", "1")
+        .env("CLICOLOR", "0");
     if let Some(dir) = cwd {
         cmd.current_dir(dir);
     }
     match cmd.output() {
         Ok(out) => {
             let mut combined = String::new();
-            let stdout = String::from_utf8_lossy(&out.stdout);
-            let stderr = String::from_utf8_lossy(&out.stderr);
+            let stdout = strip_ansi(&String::from_utf8_lossy(&out.stdout));
+            let stderr = strip_ansi(&String::from_utf8_lossy(&out.stderr));
             if !stdout.trim().is_empty() {
                 combined.push_str(stdout.trim_end());
             }
@@ -600,5 +645,17 @@ mod tests {
         names.sort_unstable();
         names.dedup();
         assert_eq!(names.len(), original_len);
+    }
+
+    #[test]
+    fn strip_ansi_removes_csi_osc_and_cr_while_keeping_unicode() {
+        let gitleaks = "\x1b[90m12:53AM\x1b[0m \x1b[32mINF\x1b[0m \x1b[1m84 commits scanned.\x1b[0m\r\n";
+        assert_eq!(strip_ansi(gitleaks), "12:53AM INF 84 commits scanned.\n");
+
+        let osc = "\x1b]8;;https://example.com\x07link\x1b]8;;\x07 ○ │╲ ░";
+        assert_eq!(strip_ansi(osc), "link ○ │╲ ░");
+
+        let rgb = "\x1b[38;2;255;90;103mred\x1b[0m";
+        assert_eq!(strip_ansi(rgb), "red");
     }
 }

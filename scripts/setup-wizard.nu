@@ -23,7 +23,7 @@ export const STEPS = [
     { id: "packages", label: "2. System packages (brew / apt / winget)" }
     { id: "tools",    label: "3. Pinned CLI tools (tools.toml)" }
     { id: "dotfiles", label: "4. Dotfiles, palettes, aliases & repos" }
-    { id: "apps",     label: "5. App setup (bat, nvim, tmux, nushell, completions)" }
+    { id: "apps",     label: "5. App setup (bat, nvim, tmux, nushell, completions, cb CLI)" }
     { id: "sync",     label: "6. 2-way autosync services & dotfiles-live origin" }
 ]
 
