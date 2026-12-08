@@ -25,6 +25,8 @@ DOTFILES_DIR="${DOTFILES_DIR:-$HOME/.dotfiles}"
 DOTFILES_BRANCH="${DOTFILES_BRANCH:-main}"
 DRY_RUN=0
 NON_INTERACTIVE="${SETUP_NON_INTERACTIVE:-0}"
+HAS_NON_INTERACTIVE_FLAG=0
+HAS_STEP_SELECTION=0
 
 for arg in "$@"; do
   case "$arg" in
@@ -49,6 +51,10 @@ EOF
       ;;
     -y|--non-interactive)
       NON_INTERACTIVE=1
+      HAS_NON_INTERACTIVE_FLAG=1
+      ;;
+    --all|--only|--only=*|--skip|--skip=*)
+      HAS_STEP_SELECTION=1
       ;;
   esac
 done
@@ -139,9 +145,11 @@ if [ -n "${SETUP_DOTFILES_LIVE_REPO:-}" ]; then
 fi
 if [ -n "${SETUP_ONLY:-}" ]; then
   set -- "$@" --only "$SETUP_ONLY"
+  HAS_STEP_SELECTION=1
 fi
 if [ -n "${SETUP_SKIP:-}" ]; then
   set -- "$@" --skip "$SETUP_SKIP"
+  HAS_STEP_SELECTION=1
 fi
 
 if [ "$DRY_RUN" = "1" ] && ! command -v mise >/dev/null 2>&1; then
@@ -173,14 +181,18 @@ mise -C "$DOTFILES_DIR" install nushell
 
 # 6. Launch wizard (re-attach /dev/tty when piped through `curl ... | bash`)
 echo "setup: launching setup wizard..."
-if [ "$NON_INTERACTIVE" = "1" ]; then
-  mise "$@" --non-interactive --all
+if [ "$NON_INTERACTIVE" = "1" ] || { [ ! -t 0 ] && [ ! -r /dev/tty ]; }; then
+  if [ "$HAS_NON_INTERACTIVE_FLAG" = "0" ]; then
+    set -- "$@" --non-interactive
+  fi
+  if [ "$HAS_STEP_SELECTION" = "0" ]; then
+    set -- "$@" --all
+  fi
+  mise "$@"
 elif [ -t 0 ]; then
   mise "$@"
-elif [ -r /dev/tty ]; then
-  mise "$@" </dev/tty
 else
-  mise "$@" --non-interactive --all
+  mise "$@" </dev/tty
 fi
 
 if [ "$USED_HTTPS" = "1" ]; then

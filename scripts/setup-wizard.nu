@@ -28,6 +28,7 @@ export const STEPS = [
 ]
 
 const VALID_GOPASS_MODES = ["auto", "init", "join", "sync", "skip"]
+const DEFAULT_GOPASS_STORE = "git@github.com:connorb08/password-store.git"
 
 # Resolve the ordered list of step IDs from --only and --skip CSV flags.
 export def resolve-steps [only?: string, skip?: string] {
@@ -64,6 +65,83 @@ export def validate-gopass-mode [mode: string] {
         error make { msg: $"Unknown gopass mode '($mode)'. Valid modes: ($VALID_GOPASS_MODES | str join ', ')" }
     }
     $normalized
+}
+
+# Render machine-local ~/.config/mise/config.local.toml (never conflicts with
+# ~/.config/mise/config.toml which is deployed from tools.toml).
+export def render-mise-local-config [dotfiles_live_repo: string, age_recipient: string] {
+    mut lines = [
+        "# Managed by setup-wizard (machine-local mise config)."
+        "# Never conflicts with ~/.config/mise/config.toml (managed by mise from tools.toml)."
+        ""
+        "[settings]"
+        "experimental = true"
+        "history.enabled = true"
+        'history.sync = "sync"'
+        'history.sync_interval = "5m"'
+        'history.fetch_interval = "15m"'
+    ]
+    if ($dotfiles_live_repo | str trim | is-not-empty) {
+        $lines ++= [
+            ""
+            "[history.origin]"
+            $"url = ($dotfiles_live_repo | str trim | to json)"
+        ]
+    }
+    if ($age_recipient | str trim | is-not-empty) {
+        $lines ++= [
+            ""
+            "[history.encryption]"
+            "recipients = ["
+            $"    ($age_recipient | str trim | to json),"
+            "]"
+        ]
+    }
+    ($lines | str join "\n") + "\n"
+}
+
+def read-age-recipient [] {
+    let key_path = ($nu.home-dir | path join ".config" "mise" "age.txt")
+    if not ($key_path | path exists) { return "" }
+    try {
+        open --raw $key_path
+        | lines
+        | where {|l| $l =~ '^# public key:' }
+        | first
+        | str replace '# public key: ' ''
+        | str trim
+    } catch {
+        ""
+    }
+}
+
+def read-existing-dotfiles-live [] {
+    let cfg_path = ($nu.home-dir | path join ".config" "mise" "config.local.toml")
+    if not ($cfg_path | path exists) { return "" }
+    try {
+        open $cfg_path | get -o history.origin.url | default ""
+    } catch {
+        ""
+    }
+}
+
+def write-mise-local-config [dotfiles_live_repo: string, dry_run: bool] {
+    let cfg_path = ($nu.home-dir | path join ".config" "mise" "config.local.toml")
+    let effective_repo = if ($dotfiles_live_repo | str trim | is-not-empty) {
+        $dotfiles_live_repo | str trim
+    } else {
+        read-existing-dotfiles-live
+    }
+    let recipient = (read-age-recipient)
+    let content = (render-mise-local-config $effective_repo $recipient)
+    if $dry_run {
+        print $"[dry-run] write ($cfg_path) \(origin: (if ($effective_repo | is-empty) { 'none' } else { $effective_repo }), age: (if ($recipient | is-empty) { 'none' } else { 'set' })\)"
+        return
+    }
+    mkdir ($cfg_path | path dirname)
+    $content | save --force --raw $cfg_path
+    ^mise trust $cfg_path | complete | ignore
+    print $"mise: wrote ($cfg_path)"
 }
 
 def read-local-gopass-store [repo: path] {
@@ -146,8 +224,9 @@ def step-secrets [repo: path, profile: string, gopass_store: string, gopass_mode
     # 1. Ensure age, gopass, and fnox are installed.
     run-cmd "Install age, gopass, fnox" (mise-args $repo $profile "install" "age" "gopass" "fnox") $dry_run
 
-    # 2. Ensure ~/.config/mise/age.txt exists for mise & chezmoi encryption.
+    # 2. Ensure ~/.config/mise/age.txt exists for mise encryption and write ~/.config/mise/config.local.toml.
     run-cmd "Ensure age identity key" (mise-args $repo $profile "run" "secrets:age-keygen") $dry_run
+    write-mise-local-config "" $dry_run
 
     # 3. Record gopass_store in mise.local.toml if provided.
     write-local-gopass-store $repo $gopass_store $dry_run
@@ -206,6 +285,7 @@ def step-apps [repo: path, profile: string, dry_run: bool] {
 
 def step-sync [repo: path, dotfiles_live_repo: string, dry_run: bool] {
     print "\n--- Step 6: 2-Way Autosync Services ---"
+    write-mise-local-config $dotfiles_live_repo $dry_run
     if ($dotfiles_live_repo | is-not-empty) {
         run-cmd "Connect dotfiles-live origin" ["mise", "dot", "origin", "set", "--sync", "sync", "--yes", $dotfiles_live_repo] $dry_run --allow-fail
     }
@@ -233,8 +313,19 @@ def main [
 ] {
     let repo = ($repo | path expand)
     mut gopass_mode_val = (validate-gopass-mode $gopass_mode)
-    mut gopass_store_val = (if ($gopass_store | default "" | is-not-empty) { $gopass_store } else { read-local-gopass-store $repo })
-    mut dotfiles_live_val = ($dotfiles_live_repo | default "")
+    let existing_gopass = (read-local-gopass-store $repo)
+    mut gopass_store_val = (if ($gopass_store | default "" | is-not-empty) {
+        $gopass_store
+    } else if ($existing_gopass | is-not-empty) {
+        $existing_gopass
+    } else {
+        $DEFAULT_GOPASS_STORE
+    })
+    mut dotfiles_live_val = (if ($dotfiles_live_repo | default "" | is-not-empty) {
+        $dotfiles_live_repo
+    } else {
+        read-existing-dotfiles-live
+    })
     mut profile_val = $profile
 
     mut selected = if $non_interactive or $all or ($only | default "" | is-not-empty) or ($skip | default "" | is-not-empty) {

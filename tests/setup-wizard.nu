@@ -1,4 +1,4 @@
-use ../scripts/setup-wizard.nu [STEPS resolve-steps validate-gopass-mode]
+use ../scripts/setup-wizard.nu [STEPS resolve-steps validate-gopass-mode render-mise-local-config]
 
 def assert-eq [actual expected label: string] {
     if $actual != $expected {
@@ -36,4 +36,12 @@ assert-err { resolve-steps "" "bogus" } "unknown step in --skip"
 assert-eq (validate-gopass-mode "JOIN") "join" "valid gopass mode normalized"
 assert-err { validate-gopass-mode "invalid" } "invalid gopass mode"
 
-print "setup-wizard step resolution, ordering, and flag validation passed"
+# 8. Machine-local mise config rendering.
+let rendered_full = (render-mise-local-config "git@github.com:u/live.git" "age1examplekey")
+assert-eq ($rendered_full | str contains 'url = "git@github.com:u/live.git"') true "renders history origin"
+assert-eq ($rendered_full | str contains '"age1examplekey"') true "renders age recipient"
+let rendered_min = (render-mise-local-config "" "")
+assert-eq ($rendered_min | str contains "[history.origin]") false "omits empty origin"
+assert-eq ($rendered_min | str contains "[history.encryption]") false "omits empty encryption"
+
+print "setup-wizard step resolution, ordering, config rendering, and flag validation passed"
