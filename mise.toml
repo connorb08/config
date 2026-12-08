@@ -27,6 +27,7 @@ mode = "copy"
 # a name to pick one ("brew-cask:...", "apt:...", "winget:..."), and add
 # `os = "..."` or `env = "work"` to limit an entry. macOS already ships git and zsh.
 [bootstrap.packages]
+bash = { os = "macos" } # macOS ships Bash 3.2 (2007); carapace/fzf/atuin need Bash 4+
 git = { os = "linux" }
 zsh = { os = "linux" }
 fish = { os = ["macos", "linux"] }
