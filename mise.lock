@@ -261,51 +261,51 @@ url = "https://github.com/bitwarden/sdk-sm/releases/download/bws-v2.1.0/bws-x86_
 url_api = "https://api.github.com/repos/bitwarden/sdk-sm/releases/assets/426507247"
 
 [[tools.carapace]]
-version = "1.8.5"
+version = "1.8.6"
 backend = "aqua:carapace-sh/carapace-bin"
-specifiers = ["1.8.5"]
+specifiers = ["1.8.6"]
 
 [tools.carapace."platforms.linux-arm64"]
-checksum = "sha256:20e535215f9eeeb8257b3a2d5e9be909e676ca8bdb54cf2b26c03542337fe3c2"
+checksum = "sha256:38757844ffcecb792767d66a68479711997400c36b7b8bc94686dd608b26683d"
 checksum_source = "mise-versions"
-url = "https://github.com/carapace-sh/carapace-bin/releases/download/v1.8.5/carapace-bin_1.8.5_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/carapace-sh/carapace-bin/releases/assets/782913291"
+url = "https://github.com/carapace-sh/carapace-bin/releases/download/v1.8.6/carapace-bin_1.8.6_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/carapace-sh/carapace-bin/releases/assets/841885029"
 
 [tools.carapace."platforms.linux-arm64-musl"]
-checksum = "sha256:20e535215f9eeeb8257b3a2d5e9be909e676ca8bdb54cf2b26c03542337fe3c2"
+checksum = "sha256:38757844ffcecb792767d66a68479711997400c36b7b8bc94686dd608b26683d"
 checksum_source = "mise-versions"
-url = "https://github.com/carapace-sh/carapace-bin/releases/download/v1.8.5/carapace-bin_1.8.5_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/carapace-sh/carapace-bin/releases/assets/782913291"
+url = "https://github.com/carapace-sh/carapace-bin/releases/download/v1.8.6/carapace-bin_1.8.6_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/carapace-sh/carapace-bin/releases/assets/841885029"
 
 [tools.carapace."platforms.linux-x64"]
-checksum = "sha256:e0543a02199ecec90fc4f0dc2c5bd52bdc995b72a9f3c4788f82b13d62669436"
+checksum = "sha256:d9e4b66ff3085a92637baa77f5543f3e1d1344414e0c1086871e9cd4645532ae"
 checksum_source = "mise-versions"
-url = "https://github.com/carapace-sh/carapace-bin/releases/download/v1.8.5/carapace-bin_1.8.5_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/carapace-sh/carapace-bin/releases/assets/782913494"
+url = "https://github.com/carapace-sh/carapace-bin/releases/download/v1.8.6/carapace-bin_1.8.6_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/carapace-sh/carapace-bin/releases/assets/841885035"
 
 [tools.carapace."platforms.linux-x64-musl"]
-checksum = "sha256:e0543a02199ecec90fc4f0dc2c5bd52bdc995b72a9f3c4788f82b13d62669436"
+checksum = "sha256:d9e4b66ff3085a92637baa77f5543f3e1d1344414e0c1086871e9cd4645532ae"
 checksum_source = "mise-versions"
-url = "https://github.com/carapace-sh/carapace-bin/releases/download/v1.8.5/carapace-bin_1.8.5_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/carapace-sh/carapace-bin/releases/assets/782913494"
+url = "https://github.com/carapace-sh/carapace-bin/releases/download/v1.8.6/carapace-bin_1.8.6_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/carapace-sh/carapace-bin/releases/assets/841885035"
 
 [tools.carapace."platforms.macos-arm64"]
-checksum = "sha256:570917704105be2a2bb0f3d436bf13f772a151ddeb6d644767caba932598a28f"
+checksum = "sha256:25e1cb99e6e7474afa768969a4185f2cc16e5a44f8823d7e9ac0559a2fa0d380"
 checksum_source = "mise-versions"
-url = "https://github.com/carapace-sh/carapace-bin/releases/download/v1.8.5/carapace-bin_1.8.5_darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/carapace-sh/carapace-bin/releases/assets/782913396"
+url = "https://github.com/carapace-sh/carapace-bin/releases/download/v1.8.6/carapace-bin_1.8.6_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/carapace-sh/carapace-bin/releases/assets/841885155"
 
 [tools.carapace."platforms.macos-x64"]
-checksum = "sha256:0c31620c56d1814e4a433a8403e3ff0e12f9c09ef6fbe3a937aca9e2ada973e7"
+checksum = "sha256:49d3891bf9f5384a3575df28194ea5bef4000c065c65aeebc3859e3e43e57092"
 checksum_source = "mise-versions"
-url = "https://github.com/carapace-sh/carapace-bin/releases/download/v1.8.5/carapace-bin_1.8.5_darwin_amd64.tar.gz"
-url_api = "https://api.github.com/repos/carapace-sh/carapace-bin/releases/assets/782913294"
+url = "https://github.com/carapace-sh/carapace-bin/releases/download/v1.8.6/carapace-bin_1.8.6_darwin_amd64.tar.gz"
+url_api = "https://api.github.com/repos/carapace-sh/carapace-bin/releases/assets/841885156"
 
 [tools.carapace."platforms.windows-x64"]
-checksum = "sha256:d8886fddfbd679d0acc9086abc77556649f3170f339bae0b91d3f591af19ec9e"
+checksum = "sha256:80e98ae6ac9c8854f23cb6f8345ccc6a4b82730aa00aa2e60c2cfb2b5c888408"
 checksum_source = "mise-versions"
-url = "https://github.com/carapace-sh/carapace-bin/releases/download/v1.8.5/carapace-bin_1.8.5_windows_amd64.zip"
-url_api = "https://api.github.com/repos/carapace-sh/carapace-bin/releases/assets/782913452"
+url = "https://github.com/carapace-sh/carapace-bin/releases/download/v1.8.6/carapace-bin_1.8.6_windows_amd64.zip"
+url_api = "https://api.github.com/repos/carapace-sh/carapace-bin/releases/assets/841885149"
 
 [[tools.delta]]
 version = "0.22.0"
