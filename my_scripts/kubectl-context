@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+
+case "$1" in
+  ls)
+    shift
+    exec kubectl config get-contexts "$@"
+    ;;
+  show)
+    shift
+    exec kubectl config current-context "$@"
+    ;;
+  rm)
+    shift
+    exec kubectl config delete-context "$@"
+    ;;
+  use)
+    shift
+    exec kubectl config use-context "$@"
+    ;;
+  rename)
+    shift
+    exec kubectl config rename-context "$@"
+    ;;
+  update)
+    shift
+    exec kubectl config set-context "$@"
+    ;;
+  *)
+    exec kubectl config "$@"
+    ;;
+esac

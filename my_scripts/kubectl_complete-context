@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+
+# 1. Suggest subcommands when typing `kubectl context <TAB>` or a partial word
+if [[ $# -le 1 ]]; then
+  printf "%s\n" "ls" "show" "rm" "use" "rename" "update"
+  kubectl __complete config "${1:-}"
+  exit 0
+fi
+
+# 2. Delegate argument & context-name completion to the underlying `kubectl config` command
+subcmd="$1"
+shift
+
+case "$subcmd" in
+  ls)
+    kubectl __complete config get-contexts "$@"
+    ;;
+  show)
+    kubectl __complete config current-context "$@"
+    ;;
+  rm)
+    kubectl __complete config delete-context "$@"
+    ;;
+  use)
+    kubectl __complete config use-context "$@"
+    ;;
+  rename)
+    kubectl __complete config rename-context "$@"
+    ;;
+  update)
+    kubectl __complete config set-context "$@"
+    ;;
+  *)
+    kubectl __complete config "$subcmd" "$@"
+    ;;
+esac
