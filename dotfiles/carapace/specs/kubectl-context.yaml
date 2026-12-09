@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=https://carapace.sh/schemas/command.json
+name: kubectl-context
+description: Manage kubeconfig contexts
+commands:
+  - name: ls
+    description: List contexts
+    completion:
+      positionalany: ["$carapace.bridge.Cobra([kubectl, config, get-contexts])"]
+  - name: show
+    description: Show current context
+    completion:
+      positionalany: ["$carapace.bridge.Cobra([kubectl, config, current-context])"]
+  - name: rm
+    description: Delete a context
+    completion:
+      positionalany: ["$carapace.bridge.Cobra([kubectl, config, delete-context])"]
+  - name: use
+    description: Switch current context
+    completion:
+      positionalany: ["$carapace.bridge.Cobra([kubectl, config, use-context])"]
+  - name: rename
+    description: Rename a context
+    completion:
+      positionalany: ["$carapace.bridge.Cobra([kubectl, config, rename-context])"]
+  - name: update
+    description: Modify a context
+    completion:
+      positionalany: ["$carapace.bridge.Cobra([kubectl, config, set-context])"]
+
