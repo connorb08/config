@@ -1,5 +1,4 @@
 # bootstrap entrypoint
-
 include = ["inc/tools.toml", "inc/services.toml"]
 
 # 1. Built-in background watcher for live tracked files (macOS, Linux, Windows)
@@ -36,32 +35,11 @@ on_boot_sec = "1min"
 on_unit_inactive_sec = "5min"
 unit = "mise-templates"
 
-# 5. Bootstrap hooks for initial seeding & Linux instant path-watching
 [bootstrap.hooks]
-pre-dotfiles = """
-mkdir -p ~/.config/mise/conf.d
-if [ ! -f ~/.config/mise/conf.d/tracking.toml ]; then
-  cp seed/tracking.toml ~/.config/mise/conf.d/tracking.toml
-fi
-"""
+pre-dotfiles = "./scripts/pre-dotfiles.sh"
+post-dotfiles = "./scripts/post-dotfiles.sh"
+final = "./scripts/final.sh"
 
-post-dotfiles = """
-if ! mise dot origin >/dev/null 2>&1; then
-  mise dot origin set git@github.com:you/dotfiles.git --branch mise-history --sync sync
-fi
-"""
-
-final = """
-if [ "$(uname -s)" = "Linux" ] && command -v systemctl >/dev/null 2>&1; then
-  mkdir -p ~/.config/systemd/user
-  cat > ~/.config/systemd/user/dev.mise.mise-templates.path <<EOF
-[Path]
-PathChanged=$(pwd)/templates
-
-[Install]
-WantedBy=default.target
-EOF
-  systemctl --user daemon-reload
-  systemctl --user enable --now dev.mise.mise-templates.path
-fi
-"""
+[tasks.env]
+description = "Print the current mise environment variables"
+run = "mise env"

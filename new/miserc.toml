@@ -1,0 +1,6 @@
+env_conf_d = true
+auto_env = true
+
+[env_sets]
+server = ["server", "ssh", "pac"]
+workstation = ["workstation", "ssh", "pac", "raycast"]
