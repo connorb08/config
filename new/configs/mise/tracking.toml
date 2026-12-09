@@ -4,11 +4,7 @@ sync_interval = "5m"
 fetch_interval = "15m"
 
 [dotfiles]
-# 1. 2-way auto-sync these live files & template sources across machines
+# 2-way auto-sync live configs via history-watch (mise-history branch)
 "~/.config/mise/conf.d/tracking.toml" = { mode = "track" }
-"~/.dotfiles/templates" = { mode = "track" }
 "~/.zshrc" = { mode = "track" }
 "~/.config/nvim" = { mode = "track" }
-
-# 2. Render ~/.gitconfig locally from the synced template source
-"~/.gitconfig" = { source = "~/.dotfiles/templates/gitconfig.tera", mode = "template" }

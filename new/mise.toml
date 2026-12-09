@@ -2,15 +2,46 @@
 
 include = ["inc/tools.toml", "inc/services.toml"]
 
+# 1. Built-in background watcher for live tracked files (macOS, Linux, Windows)
+[bootstrap.services.mise-history]
+builtin = "history-watch"
 
+# 2. Render templates from this repository
+[dotfiles]
+"~/.gitconfig" = { source = "templates/gitconfig.tera", mode = "template" }
+# 3. macOS LaunchAgent: triggers on templates/ changes AND every 5 minutes
+[bootstrap.macos.launchd.agents.mise-templates]
+program = "{{ config_root }}/scripts/sync-templates.sh"
+working_directory = "{{ config_root }}"
+queue_directories = ["{{ config_root }}/templates"]
+start_interval = 300
+run_at_load = true
+environment = { PATH = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:~/.local/bin" }
+stdout_path = "~/Library/Logs/mise-templates.log"
+stderr_path = "~/Library/Logs/mise-templates.err.log"
+
+# 4. Linux systemd service + 5-minute timer (ignored on macOS)
+[bootstrap.linux.systemd.units.mise-templates]
+description = "Sync and apply mise dotfile templates"
+type = "oneshot"
+exec_start = "{{ config_root }}/scripts/sync-templates.sh"
+working_directory = "{{ config_root }}"
+environment = { PATH = "/usr/local/bin:/usr/bin:/bin:%h/.local/bin" }
+start = false
+wanted_by = []
+
+[bootstrap.linux.systemd.units.mise-templates-timer]
+description = "Periodically pull and apply mise dotfile templates"
+on_boot_sec = "1min"
+on_unit_inactive_sec = "5min"
+unit = "mise-templates"
+
+# 5. Bootstrap hooks for initial seeding & Linux instant path-watching
 [bootstrap.hooks]
 pre-dotfiles = """
-mkdir -p ~/.config/mise/conf.d ~/.dotfiles/templates
+mkdir -p ~/.config/mise/conf.d
 if [ ! -f ~/.config/mise/conf.d/tracking.toml ]; then
   cp seed/tracking.toml ~/.config/mise/conf.d/tracking.toml
-fi
-if [ ! -f ~/.dotfiles/templates/gitconfig.tera ]; then
-  cp -rn seed/templates/. ~/.dotfiles/templates/
 fi
 """
 
@@ -18,5 +49,19 @@ post-dotfiles = """
 if ! mise dot origin >/dev/null 2>&1; then
   mise dot origin set git@github.com:you/dotfiles.git --branch mise-history --sync sync
 fi
-mise dot apply
+"""
+
+final = """
+if [ "$(uname -s)" = "Linux" ] && command -v systemctl >/dev/null 2>&1; then
+  mkdir -p ~/.config/systemd/user
+  cat > ~/.config/systemd/user/dev.mise.mise-templates.path <<EOF
+[Path]
+PathChanged=$(pwd)/templates
+
+[Install]
+WantedBy=default.target
+EOF
+  systemctl --user daemon-reload
+  systemctl --user enable --now dev.mise.mise-templates.path
+fi
 """
