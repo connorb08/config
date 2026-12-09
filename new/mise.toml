@@ -39,7 +39,3 @@ unit = "mise-templates"
 pre-dotfiles = "./scripts/pre-dotfiles.sh"
 post-dotfiles = "./scripts/post-dotfiles.sh"
 final = "./scripts/final.sh"
-
-[tasks.env]
-description = "Print the current mise environment variables"
-run = "mise env"
