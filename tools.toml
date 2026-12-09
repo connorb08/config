@@ -5,7 +5,7 @@ aws = "2.42.2"
 bat = "0.26.1"
 bitwarden = "2026.11.1"
 bitwarden-secrets-manager = "2.1.0"
-carapace = "1.8.5" # completions for shells
+carapace = "1.8.6"
 delta = "0.22.0"
 dust = "1.2.7"
 eza = "0.23.5"
@@ -42,6 +42,7 @@ neovim = "aqua:neovim/neovim"
 fish = "aqua:fish-shell/fish-shell"
 sesh = "aqua:joshmedeski/sesh"
 moor = "aqua:walles/moor"
+carapace = "aqua:carapace-sh/carapace-bin"
 
 [tools."http:exiftool"]
 version = "13.64"
