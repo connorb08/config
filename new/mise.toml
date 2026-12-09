@@ -1,0 +1,22 @@
+# bootstrap entrypoint
+
+include = ["inc/tools.toml", "inc/services.toml"]
+
+
+[bootstrap.hooks]
+pre-dotfiles = """
+mkdir -p ~/.config/mise/conf.d ~/.dotfiles/templates
+if [ ! -f ~/.config/mise/conf.d/tracking.toml ]; then
+  cp seed/tracking.toml ~/.config/mise/conf.d/tracking.toml
+fi
+if [ ! -f ~/.dotfiles/templates/gitconfig.tera ]; then
+  cp -rn seed/templates/. ~/.dotfiles/templates/
+fi
+"""
+
+post-dotfiles = """
+if ! mise dot origin >/dev/null 2>&1; then
+  mise dot origin set git@github.com:you/dotfiles.git --branch mise-history --sync sync
+fi
+mise dot apply
+"""
