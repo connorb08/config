@@ -16,7 +16,7 @@ unset __dotfiles_completion
 # Ctrl+T, Alt+C, and `**` tab triggers.
 if (( BASH_VERSINFO[0] >= 4 )); then
   command -v fzf >/dev/null 2>&1 && eval "$(fzf --bash)"
-  command -v atuin >/dev/null 2>&1 && eval "$(atuin init bash)"
+  # command -v atuin >/dev/null 2>&1 && eval "$(atuin init bash)"
 fi
 
 command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init bash)"
