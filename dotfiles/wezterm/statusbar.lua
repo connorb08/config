@@ -1,0 +1,1 @@
+/Users/connor/.new-dotfiles/dotfiles/wezterm/statusbar.lua
