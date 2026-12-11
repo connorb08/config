@@ -2,7 +2,6 @@ onboarding = false
 
 [keys]
 prefix = "ctrl+b"
-new_tab = "cmd+t"
 close_pane = "cmd+w"
 reload_config = "cmd+shift+r"
 # Same split keys as tmux (tmux.conf) and WezTerm's Hyper-a pane mode
@@ -10,8 +9,17 @@ reload_config = "cmd+shift+r"
 split_vertical = "prefix+="
 split_horizontal = "prefix+minus"
 
+# No tab keys at all: "" unbinds each one, including herdr's prefix defaults.
+new_tab = ""
+rename_tab = ""
+previous_tab = ""
+next_tab = ""
+move_tab_previous = ""
+move_tab_next = ""
+switch_tab = ""
+close_tab = ""
+
 # Workspace switching keys must be explicitly listed out
-switch_tab = "cmd+1..9"
 #switch_workspace = "cmd+shift+1..9"
 focus_agent = "cmd+shift+1..9"
 
