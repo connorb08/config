@@ -52,14 +52,21 @@ set -g popup-border-style "fg={{ comment }}"
 set -g popup-border-lines "rounded"
 set -g message-style "fg={{ fg }},bg={{ line }}"
 setw -g mode-style "fg={{ fg_bright }},bg={{ selection }}"
+# The status line is the tab row, at the bottom: WezTerm's own bar at the top
+# of the window carries the clock, battery and folder (dotfiles/wezterm/statusbar.lua).
+set -g status-position bottom
+set -g status-justify left
 set -g status-style "fg={{ fg_dim }},bg={{ bg_dark }}"
 set -g status-interval 5
 set -g status-left-length 40
 set -g status-right-length 40
-set -g status-left "#[fg={{ green }},bold] #S #[default]#{?client_prefix,#[fg={{ yellow }}] PREFIX ,}"
-set -g status-right "#{?window_zoomed_flag,#[fg={{ orange }}] zoom ,}#[fg={{ fg_dim }}]%a %H:%M "
-setw -g window-status-format " #I:#W "
-setw -g window-status-current-format "#[fg={{ fg_bright }},bg={{ line }},bold] #I:#W #[default]"
+set -g status-left "#[fg={{ green }},bold] #S #[default]#{?client_prefix,#[fg={{ yellow }}] PREFIX ,} "
+set -g status-right "#{?window_zoomed_flag,#[fg={{ orange }}] zoom ,}"
+setw -g window-status-separator " "
+# Inactive and current tabs are the same width (spaces vs rounded caps), so
+# switching windows never shifts the row.
+setw -g window-status-format " #I #W "
+setw -g window-status-current-format "#[fg={{ line }},bg={{ bg_dark }}]#[fg={{ fg_bright }},bg={{ line }},bold]#I #W#[fg={{ line }},bg={{ bg_dark }},nobold]#[default]"
 setw -g window-status-activity-style "fg={{ yellow }}"
 setw -g monitor-activity on
 set -g visual-activity off

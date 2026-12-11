@@ -13,7 +13,7 @@
   "dotfiles/shells/shared/fzf.sh": "70e721f3e713f7ffd70e539fd9658b5a14b0c7d8088d2dc41b9ddded504366e1",
   "dotfiles/shells/zsh/config.d/one-monokai-darker.zsh": "99aac075693d87add6e5ac08c04d08301b0974f8cd13ec3a82c3b11adbb546dc",
   "dotfiles/starship/starship.toml": "7e0f988437b71e56822cfb3ba16504f29792c4f79937aeca51c449a6d84c6f7f",
-  "dotfiles/tmux/tmux.conf": "3754d3237920d9968c78c60a7ad476be29f93e62879d32e28ed7ef01ee9cd299",
+  "dotfiles/tmux/tmux.conf": "700300055dbf874bdd357fd7553d4985f35302c481268284420978ff0c038047",
   "dotfiles/vscode/one-monokai-darker/one-monokai-darker.json": "12aff984d75ffab81ff1240d48e37f76a1f91a1f9176e350fdf56996651faf68",
   "dotfiles/wezterm/theme.lua": "7a25a813e732b695e77088ae4cade43a14cbca5ef3e46500ff98b706d00dbd00",
   "dotfiles/yazi/flavors/one-monokai-darker.yazi/flavor.toml": "3058a0b6af9abf0270dd077e2fbc6da060e1f4b160b1c4cf80632490b247998d",
