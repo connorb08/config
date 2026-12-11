@@ -1,0 +1,98 @@
+# tmux status-right: what WezTerm's top bar doesn't show. Called by tmux.conf as
+#   sh ~/.config/tmux/status.sh <pane_current_path> <client_width>
+# every status-interval; prints tmux style strings. Narrow clients drop the
+# system segments first.
+#
+#   folder   the active pane's directory (WezTerm can't see it inside tmux)
+#   git      branch, ahead/behind, staged/modified/untracked, or a tick if clean
+#   kube     current context and namespace, when kubectl has one
+#   load     1-minute load average
+#   mem      memory in use
+
+path=${1:-$PWD}
+width=${2:-200}
+
+BG='{{ bg_dark }}'; PILL='{{ line }}'; TEXT='{{ fg_bright }}'; DIM='{{ fg_dim }}'
+GREEN='{{ green }}'; YELLOW='{{ yellow }}'; RED='{{ red }}'; ORANGE='{{ orange }}'
+BLUE='{{ blue }}'; CYAN='{{ cyan }}'; PURPLE='{{ purple }}'
+
+# pill ICON ICON_COLOUR TEXT: a rounded segment like WezTerm's.
+pill() {
+    printf '#[fg=%s,bg=%s]#[fg=%s,bg=%s]%s #[fg=%s]%s#[fg=%s,bg=%s] ' \
+        "$PILL" "$BG" "$2" "$PILL" "$1" "$TEXT" "$3" "$PILL" "$BG"
+}
+
+# ---------------------------------------------------------------- folder
+short=$path
+case $short in
+    "$HOME") short='~' ;;
+    "$HOME"/*) short="~${short#"$HOME"}" ;;
+esac
+# Keep the last three parts of a long path.
+if [ ${#short} -gt 30 ]; then
+    short="…/$(printf '%s' "$short" | awk -F/ '{ n = NF; print $(n-2) "/" $(n-1) "/" $n }')"
+fi
+out=$(pill '󰉖' "$BLUE" "$short")
+
+# ---------------------------------------------------------------- git
+# --no-optional-locks: never take index.lock, so this can't block a real git.
+if st=$(git --no-optional-locks -C "$path" status --porcelain=v2 --branch 2>/dev/null); then
+    git_text=$(printf '%s\n' "$st" | awk -v green="$GREEN" -v yellow="$YELLOW" -v red="$RED" \
+        -v dim="$DIM" -v text="$TEXT" -v check='󰄬' '
+        /^# branch.head / { head = $3 }
+        /^# branch.oid /  { oid = substr($3, 1, 7) }
+        /^# branch.ab /   { ahead = substr($3, 2) + 0; behind = substr($4, 2) + 0 }
+        /^[12] / {
+            if (substr($2, 1, 1) != ".") staged++
+            if (substr($2, 2, 1) != ".") modified++
+        }
+        /^u / { conflicts++ }
+        /^\? / { untracked++ }
+        END {
+            s = (head == "(detached)") ? oid : head
+            if (ahead)     s = s " #[fg=" dim "]↑" ahead
+            if (behind)    s = s " #[fg=" dim "]↓" behind
+            if (conflicts) s = s " #[fg=" red "]!" conflicts
+            if (staged)    s = s " #[fg=" green "]+" staged
+            if (modified)  s = s " #[fg=" yellow "]~" modified
+            if (untracked) s = s " #[fg=" red "]?" untracked
+            if (!staged && !modified && !untracked && !conflicts) s = s " #[fg=" green "]" check
+            printf "%s#[fg=%s]", s, text
+        }')
+    out="$out$(pill '' "$PURPLE" "$git_text")"
+fi
+
+# ---------------------------------------------------------------- system
+if [ "$width" -ge 120 ] && command -v kubectl >/dev/null 2>&1; then
+    kube=$(kubectl config view --minify -o 'jsonpath={.current-context}|{..namespace}' 2>/dev/null)
+    ctx=${kube%%|*}
+    ns=${kube#*|}
+    if [ -n "$ctx" ]; then
+        # "admin@cluster" reads as the cluster.
+        ctx=${ctx#*@}
+        out="$out$(pill '󱃾' "$CYAN" "$ctx#[fg=$DIM]/${ns:-default}")"
+    fi
+fi
+
+if [ "$width" -ge 100 ]; then
+    case $(uname) in
+        Darwin)
+            load=$(sysctl -n vm.loadavg | awk '{ print $2 }')
+            mem=$(vm_stat | awk -v total="$(sysctl -n hw.memsize)" '
+                /page size of/          { page = $8 }
+                /Pages active/          { used += $3 }
+                /Pages wired down/      { used += $4 }
+                /occupied by compressor/ { used += $5 }
+                END { printf "%d%%", used * page * 100 / total }')
+            ;;
+        *)
+            load=$(cut -d' ' -f1 /proc/loadavg 2>/dev/null)
+            mem=$(awk '/^MemTotal/ { t = $2 } /^MemAvailable/ { a = $2 }
+                END { if (t) printf "%d%%", (t - a) * 100 / t }' /proc/meminfo 2>/dev/null)
+            ;;
+    esac
+    [ -n "$load" ] && out="$out$(pill '󰓅' "$ORANGE" "$load")"
+    [ -n "$mem" ] && out="$out$(pill '󰍛' "$GREEN" "$mem")"
+fi
+
+printf '%s' "$out"

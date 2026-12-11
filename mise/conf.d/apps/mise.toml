@@ -29,6 +29,12 @@ source = "../../../dotfiles/tmux/tmux.conf"
 mode = "symlink"
 variants = [{ os = "unix" }]
 
+# The status line's right-hand side, which tmux.conf runs.
+[dotfiles."~/.config/tmux/status.sh"]
+source = "../../../dotfiles/tmux/status.sh"
+mode = "symlink"
+variants = [{ os = "unix" }]
+
 [dotfiles."~/.config/sesh/sesh.toml"]
 source = "../../../dotfiles/sesh/sesh.toml"
 mode = "symlink"
