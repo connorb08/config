@@ -4,12 +4,10 @@ onboarding = false
 prefix = "ctrl+a"
 close_pane = "cmd+w"
 reload_config = "cmd+shift+r"
-# Same split keys as tmux (tmux.conf) and WezTerm's Hyper-a pane mode
-# (wezterm/panes.lua): = side by side, - top and bottom.
 split_vertical = "prefix+="
 split_horizontal = "prefix+minus"
 
-# No tab keys at all: "" unbinds each one, including herdr's prefix defaults.
+# Disable tabs (the devil)
 new_tab = ""
 rename_tab = ""
 previous_tab = ""
@@ -27,11 +25,6 @@ focus_agent = "cmd+shift+1..9"
 name = "one-dark"
 auto_switch = false
 
-# [[keys.command]]
-# key = "prefix+e"
-# type = "shell"
-# command = "herdr plugin pane open --plugin ttt.editor --entrypoint editor"
-# description = "open TTT editor"
 [[keys.command]]
 key = "prefix+e"
 type = "plugin_action"
@@ -44,13 +37,8 @@ type = "plugin_action"
 command = "chmarax.herdr-nvim.pick-file"
 description = "open file from agent output"
 
-
-[terminal]
-default_shell = "/opt/homebrew/bin/nu"
-
 [ui]
 status_indicators = "symbols"
-# No tab row when a workspace has just one tab.
 hide_tab_bar_when_single_tab = true
 
 [ui.sound]
