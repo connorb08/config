@@ -1,7 +1,7 @@
 onboarding = false
 
 [keys]
-prefix = "ctrl+b"
+prefix = "ctrl+a"
 close_pane = "cmd+w"
 reload_config = "cmd+shift+r"
 # Same split keys as tmux (tmux.conf) and WezTerm's Hyper-a pane mode
